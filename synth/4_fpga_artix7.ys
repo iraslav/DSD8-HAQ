@@ -1,0 +1,11 @@
+# 4_fpga_artix7.ys -- map to the Basys 3 FPGA (Xilinx 7-series): LUTs, flip-flops, carry, RAM
+script ../../synth/read_rtl.ys
+hierarchy -check -top dsd8_top
+synth_xilinx -family xc7 -top dsd8_top -flatten
+tee -o 4_fpga_dsd8_top.txt stat
+write_edif -pvector bra 4_dsd8_top.edf
+design -reset
+script ../../synth/read_rtl.ys
+hierarchy -check -top dsd8_secure_top
+synth_xilinx -family xc7 -top dsd8_secure_top -flatten
+tee -o 4_fpga_dsd8_secure_top.txt stat

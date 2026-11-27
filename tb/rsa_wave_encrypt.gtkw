@@ -1,0 +1,71 @@
+[*] RSA enclave at clock level -- open with: gtkwave build\rsa_wave_encrypt.vcd tb\rsa_wave_encrypt.gtkw
+[dumpfile] "build/rsa_wave_encrypt.vcd"
+[size] 1600 900
+[pos] -1 -1
+[timestart] 0
+[sst_width] 1
+[signals_width] 260
+@200
+-PROCESSOR (DSD-8 core)
+@28
+rsa_wave.clk
+@820
+rsa_wave.cpu_stage[80:1]
+@820
+rsa_wave.cpu_instr[176:1]
+@22
+rsa_wave.imem_addr[8:0]
+@200
+-I/O BUS: processor <-> enclave
+@820
+rsa_wave.port_name[80:1]
+@28
+rsa_wave.io_wr
+@28
+rsa_wave.io_rd
+@22
+rsa_wave.io_wdata[7:0]
+@22
+rsa_wave.io_rdata[7:0]
+@28
+rsa_wave.io_ready
+@200
+-RSA ENGINE (rsa_modexp)
+@820
+rsa_wave.eng_state[72:1]
+@28
+rsa_wave.eng_busy
+@24
+rsa_wave.bits_left[4:0]
+@8
+rsa_wave.exponent[15:0]
+@28
+rsa_wave.exp_bit
+@820
+rsa_wave.eng_doing[96:1]
+@24
+rsa_wave.steps_left[4:0]
+@8
+rsa_wave.y_shift[15:0]
+@28
+rsa_wave.y_bit
+@22
+rsa_wave.x_operand[15:0]
+@22
+rsa_wave.r_partial[15:0]
+@28
+rsa_wave.mul_done
+@22
+rsa_wave.res[15:0]
+@22
+rsa_wave.b_power[15:0]
+@28
+rsa_wave.eng_done
+@22
+rsa_wave.result[15:0]
+@200
+-BOARD OUTPUTS
+@22
+rsa_wave.leds[7:0]
+@22
+rsa_wave.seg_value[7:0]

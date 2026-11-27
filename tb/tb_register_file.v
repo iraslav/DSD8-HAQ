@@ -1,5 +1,5 @@
 // tb_register_file.v -- self-checking unit testbench for register_file
-// Owner: Hitesh Kumar.  Spec §5.6, R1, R2, R14.
+// Owner: member B.  Spec §5.6, R1, R2, R14.
 //
 // Checks: (1) reset clears all eight registers; (2) every register is
 // independently writable and readable on BOTH ports (R1, R2 -- R0 is not

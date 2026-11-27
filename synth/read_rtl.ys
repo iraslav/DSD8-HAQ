@@ -1,0 +1,7 @@
+# read_rtl.ys -- read every synthesizable RTL file (paths relative to build/yosys)
+# instr_memory loads program.hex at elaboration; run_yosys copies the T36 image there.
+read_verilog ../../rtl/prog_counter.v ../../rtl/instr_memory.v ../../rtl/instr_decoder.v
+read_verilog ../../rtl/register_file.v ../../rtl/alu.v ../../rtl/flags_reg.v
+read_verilog ../../rtl/data_memory.v ../../rtl/control_unit.v ../../rtl/io_bus.v
+read_verilog ../../rtl/dsd8_cpu.v ../../rtl/seg7_driver.v ../../rtl/btn_debounce.v ../../rtl/dsd8_top.v
+read_verilog ../../rtl/rsa_modexp.v ../../rtl/rsa_enclave.v ../../rtl/cpu_mailbox.v ../../rtl/dsd8_secure_top.v

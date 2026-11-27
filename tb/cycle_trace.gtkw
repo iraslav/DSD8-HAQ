@@ -1,0 +1,39 @@
+[*] DSD-8 cycle trace -- open with: gtkwave cycle_trace.vcd ..\..\tb\cycle_trace.gtkw
+[timestart] 0
+@200
+-clock and stage
+@28
+tb_cycle_trace.clk
+tb_cycle_trace.rst_n
+@22
+tb_cycle_trace.uut.u_cu.state[2:0]
+@200
+-fetch
+@22
+tb_cycle_trace.imem_addr[8:0]
+tb_cycle_trace.imem_data[15:0]
+@200
+-control (commit at the next rising edge)
+@28
+tb_cycle_trace.uut.rf_we
+tb_cycle_trace.uut.mem_we
+tb_cycle_trace.uut.flags_we
+tb_cycle_trace.uut.pc_en
+tb_cycle_trace.uut.pc_load
+@200
+-I/O handshake
+@22
+tb_cycle_trace.io_port[7:0]
+@28
+tb_cycle_trace.io_rd
+tb_cycle_trace.io_wr
+tb_cycle_trace.io_ready
+@200
+-results
+@28
+tb_cycle_trace.retire
+@22
+tb_cycle_trace.retire_rf_addr[2:0]
+tb_cycle_trace.retire_rf_data[7:0]
+tb_cycle_trace.retire_flags[3:0]
+tb_cycle_trace.leds[7:0]

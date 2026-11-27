@@ -1,0 +1,44 @@
+Startpoint: imem_data[15] (input port clocked by clk)
+Endpoint: retire_flags[3] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+     Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------
+                     0.000    0.000   clock clk (rise edge)
+                     0.000    0.000   clock network delay (propagated)
+                     4.000    4.000 ^ input external delay
+   0.026    0.124    0.088    4.088 ^ imem_data[15] (in)
+   0.042    0.134    0.229    4.317 ^ input7/X (sky130_fd_sc_hd__clkbuf_4)
+   0.034    0.073    0.261    4.578 v _04558_/X (sky130_fd_sc_hd__and4bb_4)
+   0.026    0.100    0.431    5.009 v _04564_/X (sky130_fd_sc_hd__or3b_4)
+   0.137    0.236    0.230    5.239 ^ _04565_/Y (sky130_fd_sc_hd__nand2_8)
+   0.003    0.054    0.348    5.586 v _04570_/X (sky130_fd_sc_hd__mux2_1)
+   0.005    0.066    0.306    5.893 v _04571_/X (sky130_fd_sc_hd__mux2_1)
+   0.763    0.552    0.702    6.594 v _04572_/X (sky130_fd_sc_hd__mux2_8)
+   0.009    0.089    0.572    7.166 v _05137_/X (sky130_fd_sc_hd__mux2_1)
+   0.011    0.161    0.191    7.357 ^ _05154_/Y (sky130_fd_sc_hd__a21oi_2)
+   0.009    0.071    0.100    7.457 v _05389_/Y (sky130_fd_sc_hd__o21ai_2)
+   0.010    0.150    0.176    7.634 ^ _05623_/Y (sky130_fd_sc_hd__a21boi_2)
+   0.008    0.089    0.180    7.813 ^ _05861_/X (sky130_fd_sc_hd__o21a_1)
+   0.002    0.046    0.066    7.879 v _05866_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.004    0.041    0.105    7.984 v _05867_/X (sky130_fd_sc_hd__o21a_1)
+   0.008    0.088    0.412    8.396 v _05871_/X (sky130_fd_sc_hd__a2111o_1)
+   0.003    0.081    0.504    8.901 v _06599_/X (sky130_fd_sc_hd__or4_1)
+   0.023    0.129    0.303    9.204 ^ _06600_/X (sky130_fd_sc_hd__a2bb2o_2)
+   0.033    0.153    0.245    9.448 ^ output59/X (sky130_fd_sc_hd__clkbuf_4)
+            0.154    0.007    9.455 ^ retire_flags[3] (out)
+                              9.455   data arrival time
+
+                    20.000   20.000   clock clk (rise edge)
+                     0.000   20.000   clock network delay (propagated)
+                     0.000   20.000   clock reconvergence pessimism
+                    -4.000   16.000   output external delay
+                             16.000   data required time
+---------------------------------------------------------------------------
+                             16.000   data required time
+                             -9.455   data arrival time
+---------------------------------------------------------------------------
+                              6.545   slack (MET)
+
+

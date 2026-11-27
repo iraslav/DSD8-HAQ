@@ -155,8 +155,4 @@ module dsd8_top #(
     wire unused_periph = &{1'b0, periph_port, periph_wdata, half_m1_w[31:16]};
     /* verilator lint_on UNUSEDSIGNAL */
 
-    // verilator lint_off UNUSEDSIGNAL
-    wire unused_top = &{1'b0, clk, rst_n, switches, buttons};
-    // verilator lint_on UNUSEDSIGNAL
-
 endmodule

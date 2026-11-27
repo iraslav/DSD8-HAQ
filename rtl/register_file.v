@@ -1,4 +1,6 @@
 // register_file.v -- 8 x 8 registers, two read ports, one write port
+// Owner: member B -- this is YOUR module; you are individually examined
+// on it at the oral defence.
 // Spec: Section 5.6. Port list is FROZEN.
 //
 // What is required (R14):

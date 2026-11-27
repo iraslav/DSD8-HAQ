@@ -1,5 +1,6 @@
 // flags_reg.v -- the architectural Z, N, C, V registers
-//Owner: Hitesh Kumar
+// Owner: member B -- this is YOUR module; you are individually examined
+// on it at the oral defence.
 // Spec: Section 5.8. Port list is FROZEN. Updated only by the eight
 // flag-setting instructions (Section 2.3.3): ADD, SUB, AND, OR, XOR,
 // SHL, SHR, CMP. Every other instruction -- including LD -- leaves all

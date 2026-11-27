@@ -1,0 +1,56 @@
+Design hierarchy: dsd8_top (graded board top)
+---------------------------------------------
+dsd8_top  x1
+  instr_memory  x1
+  btn_debounce  x1
+  seg7_driver  x1
+  dsd8_cpu  x1
+    alu  x1
+    control_unit  x1
+    data_memory  x1
+    flags_reg  x1
+    instr_decoder  x1
+    prog_counter  x1
+    register_file  x1
+  io_bus  x1
+
+Design hierarchy: dsd8_secure_top (extension)
+---------------------------------------------
+dsd8_secure_top  x1
+  instr_memory  x1
+  instr_memory  x1
+  btn_debounce  x1
+  cpu_mailbox  x1
+  rsa_enclave  x2
+    rsa_modexp  x1
+  seg7_driver  x1
+  dsd8_cpu  x2
+    alu  x1
+    control_unit  x1
+    data_memory  x1
+    flags_reg  x1
+    instr_decoder  x1
+    prog_counter  x1
+    register_file  x1
+  io_bus  x2
+
+Generic gates per module (synth, before flattening)
+---------------------------------------------------
+  instr_memory           40 cells       0 flip-flops
+  btn_debounce          413 cells     115 flip-flops
+  seg7_driver           119 cells      17 flip-flops
+  alu                   220 cells       0 flip-flops
+  control_unit          103 cells       5 flip-flops
+  data_memory          4648 cells    2048 flip-flops
+  dsd8_cpu              104 cells       0 flip-flops
+  dsd8_top               81 cells      21 flip-flops
+  flags_reg               4 cells       4 flip-flops
+  instr_decoder           0 cells       0 flip-flops
+  io_bus                101 cells      24 flip-flops
+  prog_counter           38 cells       9 flip-flops
+  register_file         207 cells      64 flip-flops
+
+FPGA (Xilinx Artix-7, Basys 3) resources
+----------------------------------------
+  dsd8_top         LUTs   238 (1.1 % of 20 800)   flip-flops   236 (0.6 % of 41 600)   CARRY4   34   LUT-RAM 8
+  dsd8_secure_top  LUTs  2806 (13.5 % of 20 800)   flip-flops  1445 (3.5 % of 41 600)   CARRY4  146   LUT-RAM 16

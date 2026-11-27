@@ -90,3 +90,6 @@ about operand pairs that random sampling never produced.
 - What each of the ten trace fields comes from (`dsd8_cpu` glue 4) and why fields 5/6/8/9 are zero-forced.
 - The bug log: which bugs cost minutes and which cost more, and how each was found.
 - The ISA cost argument from design report §5.
+- Cycles and timing: CPI = 3 plus I/O waits; cycles = 3 × instructions + waits;
+  board time = cycles × 40 ns. Show a real run with `run_cycle_trace.bat T36_multiply`
+  (51 instructions, 153 cycles, 6.12 µs). See `doc/timing_guide.md`.

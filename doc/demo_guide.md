@@ -41,8 +41,12 @@ T38 are simulated end-to-end on `dsd8_top` by `tb/tb_dsd8_top.v`
 
 ## Script for the demo (two minutes)
 
-1. Show `make all` passing (lint, 12 unit testbenches, 42 conformance, 17 extra).
+1. Show `make all` passing (lint, 19 unit testbenches, 42 conformance, 17 extra).
 2. Program T36: LEDs show 0x5B = 91 = 13 × 7; point at LD15 (halted).
 3. Program T38: LEDs show 1, display shows 9 — smallest and largest of the sorted array.
 4. Open `build/conformance/T38_bubble_sort.dut.trace` next to the `.gold.trace`: identical,
    518 lines.
+5. Cycle by cycle: `run_cycle_trace.bat T36_multiply` (or `make trace PROG=T36_multiply`).
+   Point at one instruction's FETCH → EXECUTE → WRITEBACK, then the summary:
+   51 instructions, 153 cycles, CPI 3.00, 6.12 µs on the board. For I/O waits use
+   `T34_slow_echo_handshake` (CPI 4.53, 369 wait cycles). Details: `doc/timing_guide.md`.

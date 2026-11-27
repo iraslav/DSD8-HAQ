@@ -1,0 +1,9 @@
+# 3_generic_synth.ys -- technology-independent gate-level synthesis
+script ../../synth/read_rtl.ys
+hierarchy -check -top dsd8_top
+synth -top dsd8_top
+tee -o 3_gates_per_module.txt stat
+write_verilog -noattr 3_dsd8_top_gates.v
+flatten
+opt_clean
+tee -o 3_gates_total.txt stat

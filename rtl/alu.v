@@ -1,5 +1,6 @@
 // alu.v -- arithmetic, logic, shifts, and the four flag outputs
-// Ownwer: Hitesh Kumar
+// Owner: member B -- this is YOUR module; you are individually examined
+// on it at the oral defence, and it is the one Section 8.5 (R24-R25)
 // requires a constrained-random self-checking testbench for.
 // Spec: Section 5.7 and Section 2.3. Purely combinational. Port list
 // is FROZEN. `op` is the instruction opcode directly (R15) -- no

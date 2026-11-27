@@ -1,0 +1,11 @@
+# 1_hierarchy.ys -- design hierarchy of both board tops + block diagrams
+script ../../synth/read_rtl.ys
+hierarchy -check -top dsd8_top
+tee -o 1_hierarchy_dsd8_top.txt stat -top dsd8_top
+proc; opt_clean
+show -format dot -prefix 1_blocks_dsd8_top -width -stretch dsd8_top
+show -format dot -prefix 1_blocks_dsd8_cpu -width -stretch dsd8_cpu
+design -reset
+script ../../synth/read_rtl.ys
+hierarchy -check -top dsd8_secure_top
+tee -o 1_hierarchy_dsd8_secure_top.txt stat -top dsd8_secure_top

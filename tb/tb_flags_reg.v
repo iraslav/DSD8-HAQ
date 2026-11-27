@@ -1,5 +1,5 @@
 // tb_flags_reg.v -- self-checking unit testbench for flags_reg
-// Owner: Hitesh Kumar.  Spec §5.8, R3, R6.
+// Owner: member B.  Spec §5.8, R3, R6.
 // Reset clears ZNCV; flags change only when flags_we = 1; bit order {Z,N,C,V}
 // is preserved; 3000 random cycles against a reference register.
 

@@ -1,5 +1,5 @@
 // tb_alu_random.v -- constrained-random, self-checking ALU testbench
-// Owner: Hitesh Kumar.  Spec §8.5 R24 and R25, §2.3 flag definitions.
+// Owner: member B.  Spec §8.5 R24 and R25, §2.3 flag definitions.
 //
 // R24: >= 10 000 operand pairs against a behavioural reference, all eight
 //      ALU operations.  Here: 12 000 pairs PER operation = 96 000 pairs.

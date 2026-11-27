@@ -1,0 +1,5 @@
+# cells synthesis must not use in addition to the PDK lists
+# power-gating / isolation cells (need special power pins)
+sky130_fd_sc_hd__lpflow*
+# probe cells
+sky130_fd_sc_hd__probe*

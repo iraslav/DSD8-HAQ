@@ -18,7 +18,7 @@ PYTHON ?= python3
 all: lint test conformance extra
 
 lint:
-	bash scripts/lint.sh
+	./scripts/lint.sh
 
 test:
 	$(PYTHON) scripts/run_unit_tests.py

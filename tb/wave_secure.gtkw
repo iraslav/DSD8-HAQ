@@ -1,0 +1,51 @@
+[dumpfile] "build/secure_top.vcd"
+[timestart] 0
+[size] 1500 800
+[pos] -1 -1
+*-24.0 300000 -1
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.clk
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.pc[8:0]
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.opcode[3:0]
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.pc_en
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.pc_load
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.retire
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.halted
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.retire_pc[8:0]
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.rd1[7:0]
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.rd2[7:0]
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.wd[7:0]
+@28
+tb_dsd8_secure_top.dut.u_cpu_a.rf_we
+@22
+tb_dsd8_secure_top.dut.u_cpu_a.alu_flags[3:0]
+@28
+tb_dsd8_secure_top.dut.u_mbox.ab_valid
+@28
+tb_dsd8_secure_top.dut.u_mbox.ba_valid
+@22
+tb_dsd8_secure_top.dut.u_mbox.ab_data[7:0]
+@22
+tb_dsd8_secure_top.dut.u_mbox.ba_data[7:0]
+@28
+tb_dsd8_secure_top.dut.u_enc_a.dbg_mode
+@28
+tb_dsd8_secure_top.dut.u_enc_a.request
+@28
+tb_dsd8_secure_top.dut.u_enc_a.ready
+@22
+tb_dsd8_secure_top.dut.u_enc_a.crypto_mux[7:0]
+@22
+tb_dsd8_secure_top.dut.leds[7:0]
+[pattern_trace] 1
+[pattern_trace] 0

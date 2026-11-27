@@ -1,0 +1,10 @@
+# 2_rtl_schematics.ys -- RTL schematics (Yosys "show") of the small core modules
+script ../../synth/read_rtl.ys
+hierarchy -top dsd8_cpu
+proc; opt; clean
+show -format dot -prefix 2_rtl_prog_counter -width -stretch prog_counter
+show -format dot -prefix 2_rtl_flags_reg    -width -stretch flags_reg
+show -format dot -prefix 2_rtl_instr_decoder -width -stretch instr_decoder
+show -format dot -prefix 2_rtl_alu          -width -stretch alu
+show -format dot -prefix 2_rtl_register_file -width -stretch register_file
+show -format dot -prefix 2_rtl_control_unit -width -stretch control_unit
