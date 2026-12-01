@@ -780,33 +780,8 @@ Every stage produced something the next stage could check against. Every bug was
    - mutation testing from Jia & Harman;
    - non-blocking assignment rules from Cummings.
 
-### Individual reflections
-
-> **Abdul Qadeer (A):** *to be written by the member: what I built, the hardest bug I fixed, what I would do differently.*
->
-> **Hitesh Kumar (B):** *to be written by the member.*
->
-> **Afzal Khan (C):** *to be written by the member.*
 
 ---
-
-## 17. Video
-
-**Video (5–10 min): `ADD LINK HERE`**
-
-Outline (about 8½ minutes; each member presents the part they own):
-
-| Time | Presenter | Content |
-|---|---|---|
-| 0:00–0:40 | A | team, project overview, verification status |
-| 0:40–1:40 | A | datapath; one ADD through FETCH, EXECUTE, WRITEBACK |
-| 1:40–2:40 | C | control FSM; IN with `io_ready` low; CMP |
-| 2:40–3:30 | B | ALU: 7F + 01, 05 − 09; random test; inject mutation M04 |
-| 3:30–4:40 | A | T36 multiply: cycle trace, GTKWave, CPI 3 |
-| 4:40–5:40 | B | verification suites and mutation testing (M06) |
-| 5:40–7:10 | A | secure channel: wrong key rejected, then encrypted data both ways |
-| 7:10–8:00 | A | hardware debugger: breakpoint, STEP, self-test |
-| 8:00–8:40 | C | CPI, bottlenecks, improvements; Yosys and GDSII layout |
 
 The full narration script is in the website's *Video script* page (`website/index.html`).
 
