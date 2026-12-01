@@ -193,7 +193,7 @@ The specification fixes the architecture, the module names and ports, the I/O pr
 
 ### System illustration
 
-![Datapath](doc/img/datapath.png)
+![Datapath](doc/img/datapath1.png)
 
 *Figure 5.1 – Datapath of `dsd8_cpu` with the owner of each block (A, B, C). Harvard: the 16-bit instruction bus and the 8-bit data bus are separate. The PC holds during an instruction, so the instruction-memory output acts as the instruction register.*
 
