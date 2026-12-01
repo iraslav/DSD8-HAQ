@@ -761,8 +761,6 @@ Every stage produced something the next stage could check against. Every bug was
 | Weak cryptographic challenges | some challenges were accepted by wrong keys | exhaustive search over all wrong keys before writing the programs (bugs #10, #14) |
 | Program too large | the client program grew to 515 words with no warning | shortened it and added a 512-word guard (bug #16) |
 | FPGA vs ASIC | memory initialisation only works in simulation and on FPGA | found by gate-level simulation of the routed netlist (§15) |
-| Fair team split | the first split gave one member most of the files | rebalanced to 48 / 48 / 49 by subject and replayed the push order to prove CI stays green |
-
 ### Lessons learned
 
 1. **Decide the microarchitecture on paper first.** We wrote the control-signal table for all 16 opcodes in every state before any RTL. The only logged issue in `control_unit` was six unused-parameter lint warnings (bug #3), not a functional bug.
@@ -779,11 +777,6 @@ Every stage produced something the next stage could check against. Every bug was
    - multi-cycle versus pipelined trade-offs from Harris & Harris and from Patterson & Hennessy;
    - mutation testing from Jia & Harman;
    - non-blocking assignment rules from Cummings.
-
-
----
-
-The full narration script is in the website's *Video script* page (`website/index.html`).
 
 ---
 
