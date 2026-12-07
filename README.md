@@ -4,6 +4,12 @@
 
 Digital System Design · course project · Team: **Abdul Qadeer (A)**, **Hitesh Kumar (B)**, **Afzal Khan (C)**
 
+**The project at a glance.** *How to read it:* left, the processor's blocks and its control states; middle, two real instructions (`ADD R3, R3, R1` and `OUT 0x02, R3`) decoded bit by bit and followed cycle by cycle; right, the measured results; bottom, our extension.
+
+![DSD-8 at a glance](doc/img/overview.png)
+
+> Example: `ADD R3, R3, R1` is the 16-bit word `0x46C8`. Its fields are opcode 0100 (ADD), rd 011, rs1 011, rs2 001. It takes 3 clock cycles: FETCH reads 46C8, EXECUTE adds R3 + R1, and WRITEBACK writes R3, the flags and the next PC at one clock edge.
+
 | Check | Command | Result |
 |---|---|---|
 | Lint (Verilator `-Wall`) | `make lint` | clean |
@@ -20,12 +26,12 @@ Every number in this README was produced by the scripts in this repository.
 
 ## Contents
 
-1. [Introduction](#1-introduction)
-2. [Team and delegation of tasks](#2-team-and-delegation-of-tasks)
-3. [Project implementation Gantt chart](#3-project-implementation-gantt-chart)
-4. [Tools used](#4-tools-used)
+1. [Team and delegation of tasks](#1-team-and-delegation-of-tasks)
+2. [Project implementation Gantt chart](#2-project-implementation-gantt-chart)
+3. [Tools used](#3-tools-used)
+4. [Introduction](#4-introduction)
 5. [System design requirements](#5-system-design-requirements)
-6. [Introduction to our additional part: RSA security enclave and debugger](#6-introduction-to-our-additional-part-rsa-security-enclave-and-hardware-debugger)
+6. [Introduction to our additional part: RSA security enclave and hardware debugger](#6-introduction-to-our-additional-part-rsa-security-enclave-and-hardware-debugger)
 7. [Process of development](#7-process-of-development)
 8. [Module-by-module implementation and gradual integration](#8-module-by-module-implementation-and-gradual-integration)
 9. [Timing diagrams: how each instruction executes](#9-timing-diagrams-how-each-instruction-executes)
@@ -36,14 +42,93 @@ Every number in this README was produced by the scripts in this repository.
 14. [CPI, bottlenecks and possible design improvements](#14-cpi-bottlenecks-and-possible-design-improvements)
 15. [Implementation: Yosys, FPGA and RTL to GDSII](#15-implementation-yosys-fpga-and-rtl-to-gdsii)
 16. [Key takeaways, development cycle, challenges and lessons learned](#16-key-takeaways-development-cycle-challenges-and-lessons-learned)
-17. [Video](#17-video)
-18. [References](#18-references)
-19. [How to run everything](#19-how-to-run-everything)
-20. [Repository layout](#20-repository-layout)
+17. [References](#17-references)
+18. [How to run everything](#18-how-to-run-everything)
+19. [Repository layout](#19-repository-layout)
 
 ---
 
-## 1. Introduction
+## 1. Team and delegation of tasks
+
+**Figure 1.1 – The three members and what each one owns.** *How to read it:* one card per member: the core modules (frozen spec split), the extension part, and the verification and documents; the bar is the member's share of the 145 repository files. The strip at the bottom is the order in which the work was pushed to GitHub.
+
+![Team](doc/img/team.png)
+
+> Example: Hitesh Kumar (B) owns `register_file`, `alu` and `flags_reg`. His push B1 is the second step of the push order, after C0, and his share is 48 of 145 files (33 %).
+
+Ownership was agreed in writing at milestone M1 ([`doc/m1/team_and_ownership.md`](doc/m1/team_and_ownership.md)) and enforced on GitHub with CODEOWNERS: a pull request that touches a member's module needs that member's approval. The eleven frozen modules follow the A/B/C split of the specification. Everything else was divided by subject, so each member owns about a third of the repository.
+
+| Member | Spec modules (RTL + testbench) | Integration / extension | Verification and documents | Files |
+|---|---|---|---|---|
+| **A · Abdul Qadeer** | `prog_counter`, `instr_memory`, `instr_decoder` | `dsd8_cpu` integration (shared); RSA enclave, debugger, `dsd8_secure_top` | system testbenches, conformance groups T1 and T4, design report, microarchitecture, enclave and timing docs | 48 |
+| **B · Hitesh Kumar** | `register_file`, `alu`, `flags_reg` | RSA engine `rsa_modexp` | constrained-random ALU test, conformance group T3, extra and random programs, mutation analysis, verification report, bug log | 48 |
+| **C · Afzal Khan** | `data_memory`, `control_unit`, `io_bus` | board top (`dsd8_top`, 7-seg, debouncer), `cpu_mailbox` | conformance groups T2, T5, T6, Makefile, lint, GitHub CI, FPGA pins, control-signal table, demo guide | 49 |
+
+**Working agreement:**
+
+- One branch per module or feature.
+- A pull request into `main`, approved by the code owner.
+- Every bug logged the same day with an honest *found by*.
+- Every fix comes with a test that would have caught it.
+- Milestone commits are tagged `m1` … `m5`, `final`.
+
+The push order **C0 → B1 → C1 → A1 → B2 → C2 → A2** keeps CI green after every merge (see Figure 8.2 in [Section 8](#8-module-by-module-implementation-and-gradual-integration)).
+
+---
+
+## 2. Project implementation Gantt chart
+
+**Figure 2.1 – Implementation schedule by course week, following the milestone weeks of the specification (M1 at the end of W11 … M6 in W16).** Bar colour shows the owner (A blue, B orange, C green, grey = whole team); diamonds are milestone tags in Git. The extension, the GitHub push and this report came after M6. *How to read it:* one row per task, one column per course week; read left to right.
+
+![Gantt chart](doc/img/gantt.png)
+
+> Example: the row *register_file, alu, constrained-random TB* is an orange (B) bar in W12. It ends at the M2 diamond, which is the Git tag `m2` (dcf09f9).
+
+| Git tag | Commit | Content |
+|---|---|---|
+| `m1` | c87b694 | ownership, microarchitecture, control table, CI on stubs |
+| `m2` | dcf09f9 | decoder, register file, ALU with their testbenches |
+| `m3` | 822adbe | all modules, `dsd8_cpu` integrated, T05 / T01 / T23 pass |
+| `m4` | edb8d07 | every module has a testbench, board top, T01–T30 pass |
+| `m5` | 96b005c | 40 / 40, extra + random programs, mutation analysis |
+| `final` | 4901867 | board demo, design report, defence preparation |
+| `ext-enclave` | 59e2a9e | RSA engine and enclave |
+| `ext-secure-channel` | e6471b7 | two-processor secure channel |
+| `ext-debugger` | c478f00 | mode selector and hardware debugger |
+
+---
+
+## 3. Tools used
+
+**Figure 3.1 – The tool flow from source code to layout.** *How to read it:* ten steps, left to right and then the second row; each card names the tool, what it does here, and what it produces (green line).
+
+![Tool flow](doc/img/toolchain.png)
+
+> Example: a change to `rtl/alu.v` is written in VS Code (1), simulated by Icarus (2) and inspected in GTKWave (3); Verilator lints it (4); the Python runner diffs every program's trace against the golden model (5); the pull request runs CI on GitHub (6); Yosys (7), OpenROAD (8) and KLayout (9) take it to silicon, and the Basys 3 (10) shows the result.
+
+**Figure 3.2 – The tools in use on this project.** *How to read it:* six panels, each a real screen or real output from this repository: the RTL source, the test run, a waveform, the lint run, a synthesized schematic and the routed chip.
+
+![Tools in use](doc/img/tools.png)
+
+> Example: the Icarus panel shows `19 / 19 passed`, `42 / 42 passed` and `17 / 17 passed`; the GTKWave panel shows the same T36 program that Section 9 explains cycle by cycle.
+
+| Tool | What we used it for | Why |
+|---|---|---|
+| **Visual Studio Code** | editing Verilog, assembly, Python and Markdown; integrated terminal; Git | one free editor for every file type; Verilog syntax highlighting via the Verilog-HDL extension |
+| **Icarus Verilog 12** (`iverilog`, `vvp`) | compiling and simulating every testbench, the conformance harness and the cycle-trace viewer | free and scriptable from Python, so the same commands run on our PCs and in GitHub CI |
+| **GTKWave** | viewing VCD waveforms; saved signal layouts in `tb/*.gtkw` | opens Icarus VCD dumps directly |
+| **Verilator** `--lint-only` | static lint of the top levels on every push | catches width mismatches, unused signals and latches that simulation does not |
+| **Python 3** | assembler, golden simulator, test runners, random-program generator, mutation script, RSA key analysis | the supplied tools were Python; our scripts reuse them |
+| **Git + GitHub** (Actions, CODEOWNERS) | version control, branch per member, pull-request review, CI | required by the course workflow |
+| **Yosys** | hierarchy check, RTL schematics, gate counts, FPGA (Artix-7) and ASIC synthesis | open-source synthesis that runs on Windows and Linux |
+| **OpenROAD** + SkyWater **sky130** PDK | floorplan, power grid, placement, clock tree, routing, static timing, power | open RTL-to-GDSII flow |
+| **KLayout** | writing the GDSII file and rendering the layout pictures | reads DEF and the sky130 cell library |
+
+**ModelSim and EDA Playground were not used.** Icarus runs offline and inside CI with the same scripts, and that mattered more to us than a graphical simulator. The tools also taught us a lesson. The first Windows PC had Icarus 0.9.7, which rejects `-P`, 2-D arrays and parameter part-selects (bug #8). We made the code portable, added a version check, and standardised on Icarus 12.
+
+---
+
+## 4. Introduction
 
 DSD-8 is an 8-bit Harvard processor defined by the course specification. The specification fixed the following:
 
@@ -112,66 +197,6 @@ The values below come from our assembler (`tools/dsd8asm.py`).
 
 ---
 
-## 2. Team and delegation of tasks
-
-Ownership was agreed in writing at milestone M1 ([`doc/m1/team_and_ownership.md`](doc/m1/team_and_ownership.md)) and enforced on GitHub with CODEOWNERS: a pull request that touches a member's module needs that member's approval. The eleven frozen modules follow the A/B/C split of the specification. Everything else was divided by subject, so each member owns about a third of the repository.
-
-| Member | Spec modules (RTL + testbench) | Integration / extension | Verification and documents | Files |
-|---|---|---|---|---|
-| **A · Abdul Qadeer** | `prog_counter`, `instr_memory`, `instr_decoder` | `dsd8_cpu` integration (shared); RSA enclave, debugger, `dsd8_secure_top` | system testbenches, conformance groups T1 and T4, design report, microarchitecture, enclave and timing docs | 48 |
-| **B · Hitesh Kumar** | `register_file`, `alu`, `flags_reg` | RSA engine `rsa_modexp` | constrained-random ALU test, conformance group T3, extra and random programs, mutation analysis, verification report, bug log | 48 |
-| **C · Afzal Khan** | `data_memory`, `control_unit`, `io_bus` | board top (`dsd8_top`, 7-seg, debouncer), `cpu_mailbox` | conformance groups T2, T5, T6, Makefile, lint, GitHub CI, FPGA pins, control-signal table, demo guide | 49 |
-
-**Working agreement:**
-
-- One branch per module or feature.
-- A pull request into `main`, approved by the code owner.
-- Every bug logged the same day with an honest *found by*.
-- Every fix comes with a test that would have caught it.
-- Milestone commits are tagged `m1` … `m5`, `final`.
-
-The push order **C0 → B1 → C1 → A1 → B2 → C2 → A2** keeps CI green after every merge (see [Figure 8.2](#8-module-by-module-implementation-and-gradual-integration)).
-
----
-
-## 3. Project implementation Gantt chart
-
-![Gantt chart](doc/img/gantt.png)
-
-*Figure 3.1 – Implementation schedule by course week, following the milestone weeks of the specification (M1 at the end of W11 … M6 in W16). Bar colour shows the owner (A blue, B orange, C green, grey = whole team); diamonds are milestone tags in Git. The extension, the GitHub push and this report came after M6.*
-
-| Git tag | Commit | Content |
-|---|---|---|
-| `m1` | c87b694 | ownership, microarchitecture, control table, CI on stubs |
-| `m2` | dcf09f9 | decoder, register file, ALU with their testbenches |
-| `m3` | 822adbe | all modules, `dsd8_cpu` integrated, T05 / T01 / T23 pass |
-| `m4` | edb8d07 | every module has a testbench, board top, T01–T30 pass |
-| `m5` | 96b005c | 40 / 40, extra + random programs, mutation analysis |
-| `final` | 4901867 | board demo, design report, defence preparation |
-| `ext-enclave` | 59e2a9e | RSA engine and enclave |
-| `ext-secure-channel` | e6471b7 | two-processor secure channel |
-| `ext-debugger` | c478f00 | mode selector and hardware debugger |
-
----
-
-## 4. Tools used
-
-| Tool | What we used it for | Why |
-|---|---|---|
-| **Visual Studio Code** | editing Verilog, assembly, Python and Markdown; integrated terminal; Git | one free editor for every file type; Verilog syntax highlighting via the Verilog-HDL extension |
-| **Icarus Verilog 12** (`iverilog`, `vvp`) | compiling and simulating every testbench, the conformance harness and the cycle-trace viewer | free and scriptable from Python, so the same commands run on our PCs and in GitHub CI |
-| **GTKWave** | viewing VCD waveforms; saved signal layouts in `tb/*.gtkw` | opens Icarus VCD dumps directly |
-| **Verilator** `--lint-only` | static lint of the top levels on every push | catches width mismatches, unused signals and latches that simulation does not |
-| **Python 3** | assembler, golden simulator, test runners, random-program generator, mutation script, RSA key analysis | the supplied tools were Python; our scripts reuse them |
-| **Git + GitHub** (Actions, CODEOWNERS) | version control, branch per member, pull-request review, CI | required by the course workflow |
-| **Yosys** | hierarchy check, RTL schematics, gate counts, FPGA (Artix-7) and ASIC synthesis | open-source synthesis that runs on Windows and Linux |
-| **OpenROAD** + SkyWater **sky130** PDK | floorplan, power grid, placement, clock tree, routing, static timing, power | open RTL-to-GDSII flow |
-| **KLayout** | writing the GDSII file and rendering the layout pictures | reads DEF and the sky130 cell library |
-
-**ModelSim and EDA Playground were not used.** Icarus runs offline and inside CI with the same scripts, and that mattered more to us than a graphical simulator. The tools also taught us a lesson. The first Windows PC had Icarus 0.9.7, which rejects `-P`, 2-D arrays and parameter part-selects (bug #8). We made the code portable, added a version check, and standardised on Icarus 12.
-
----
-
 ## 5. System design requirements
 
 The specification fixes the architecture, the module names and ports, the I/O protocol and the trace format. The table lists the requirements that shaped our design and the evidence that each is met (full traceability in [`doc/verification_report.md`](doc/verification_report.md) §7).
@@ -193,13 +218,19 @@ The specification fixes the architecture, the module names and ports, the I/O pr
 
 ### System illustration
 
-![Datapath](doc/img/datapath1.png)
+**Figure 5.1 – Datapath of `dsd8_cpu` with the owner of each block (A, B, C).** Harvard: the 16-bit instruction bus and the 8-bit data bus are separate. The PC holds during an instruction, so the instruction-memory output acts as the instruction register. *How to read it:* follow the arrows from PC on the left to the write-back mux; border colour = owner.
 
-*Figure 5.1 – Datapath of `dsd8_cpu` with the owner of each block (A, B, C). Harvard: the 16-bit instruction bus and the 8-bit data bus are separate. The PC holds during an instruction, so the instruction-memory output acts as the instruction register.*
+![Datapath](doc/img/datapath.png)
+
+> Example, `ADD R3, R3, R1` (`46C8`): PC → IMEM gives `46C8` → the decoder gives rs1 = 3, rs2 = 1, rd = 3 → the register file reads R3 and R1 → the ALU adds → the write-back mux (`wb_sel = 0`) sends the sum back to R3, and the flags register stores Z N C V.
+
+**Figure 5.2 – Control-unit state machine.** Every enable is 0 except in the commit cycle: WRITEBACK, or MEM_IO when `io_ready = 1`. *How to read it:* each circle is a state; the arrows are the transitions taken at a rising clock edge.
 
 ![FSM](doc/img/fsm.png)
 
-*Figure 5.2 – Control-unit state machine. Every enable is 0 except in the commit cycle: WRITEBACK, or MEM_IO when `io_ready = 1`.*
+> Example, `IN R5, 0x40` in program T34: FETCH (cycle 21) → EXECUTE (22) → MEM_IO waits 7 cycles while `io_ready = 0` (23–29) → commits in cycle 30 → back to FETCH.
+
+**Figure 5.3 – Execution flowchart of one instruction.** *How to read it:* start at the first box and follow the arrows; diamonds are decisions.
 
 ```mermaid
 flowchart LR
@@ -217,15 +248,15 @@ flowchart LR
     H -- yes --> HT([HALTED])
 ```
 
-*Figure 5.3 – Execution flowchart of one instruction.*
+**Figure 5.4 – Module hierarchy of the two board tops, with owners.** *How to read it:* each module sits inside the one above it; colour shows the owner.
 
 ![Hierarchy](doc/img/hierarchy.png)
 
-*Figure 5.4 – Module hierarchy of the two board tops, with owners.*
+> Example: follow `dsd8_top` → `dsd8_cpu` → `alu`. The ALU (B) sits inside the core; the core sits inside the board top, next to `io_bus` and `seg7_driver` (C).
+
+**Figure 5.5 – The same hierarchy as Yosys elaborates it (`hierarchy -check -top dsd8_cpu; show`).** *How to read it:* each box is one module instance; the lines are the port connections Yosys found while elaborating.
 
 ![Yosys block diagram](doc/yosys_asic/1_blocks_dsd8_cpu.png)
-
-*Figure 5.5 – The same hierarchy as Yosys elaborates it (`hierarchy -check -top dsd8_cpu; show`).*
 
 ### Key design decisions (full record in [`doc/design_report.md`](doc/design_report.md))
 
@@ -254,13 +285,17 @@ Our answer is an **enclave on the I/O bus**:
 - It computes *mᵉ mod n* on 16-bit operands.
 - The processor drives it with ordinary `OUT` and `IN` instructions only.
 
+**Figure 6.1 – `dsd8_secure_top`: two unchanged processors, one enclave each, and a byte mailbox.** *How to read it:* the two processors are at the ends; the lines are the only paths data can take between them.
+
 ![Secure system](doc/img/secure_system.png)
 
-*Figure 6.1 – `dsd8_secure_top`: two unchanged processors, one enclave each, and a byte mailbox.*
+> Example: CPU A writes "DS" (0x4453) to its enclave. Enclave A encrypts it with B's public key into 0x6e34. The mailbox carries 6e then 34. Enclave B decrypts it back to 0x4453 for CPU B.
+
+**Figure 6.2 – Protocol.** One round trip checks both private keys: the answer equals the challenge only if A decrypted correctly and B decrypted correctly. The verdict travels encrypted for A. *How to read it:* time runs top to bottom; each arrow is one message sent through the mailbox.
 
 ![Protocol](doc/img/protocol.png)
 
-*Figure 6.2 – Protocol. One round trip checks both private keys: the answer equals the challenge only if A decrypted correctly **and** B decrypted correctly. The verdict travels encrypted for A.*
+> Example: with both key bytes right (A 0x71, B 0x2B), the challenge comes back equal and B answers Enc_A(0x600D); with A's key byte wrong, the answer differs, B answers Enc_A(0x0BAD) and the board shows `EE`.
 
 | Part | Function | Key numbers |
 |---|---|---|
@@ -286,25 +321,35 @@ On the real channel, "DS" "D8" (`4453 4438`) is sent from A to B as `6e34 37f1`,
 
 ### Clock-level waveforms of the RTL (GTKWave)
 
+**Figure 6.3 – The processor starts the engine with `OUT 0x50` (message) and `OUT 0x58` (ENCRYPT).** It then reads `IN R2, 0x5A` and waits in MEM_IO with `io_ready = 0`. *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
+
 ![CPU starts the engine](doc/rsa_wave/1_cpu_starts_engine.png)
 
-*Figure 6.3 – The processor starts the engine with `OUT 0x50` (message) and `OUT 0x58` (ENCRYPT). It then reads `IN R2, 0x5A` and waits in MEM_IO with `io_ready = 0`.*
+> Example: `OUT 0x50, R1` puts the message byte 05 on `io_wdata`; `OUT 0x58` with 01 starts ENCRYPT; one clock later `bits_left` = 16 and `exponent` = ...0011 (E = 3).
+
+**Figure 6.4 – One modular multiplication, one bit of y per clock: r = 2r (mod n); if y_bit, r = r + x (mod n).** For 1 × 5 mod 33, `r_partial` goes 1, 2, 5. *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
 
 ![One multiplication](doc/rsa_wave/2_one_multiplication.png)
 
-*Figure 6.4 – One modular multiplication, one bit of y per clock: r = 2r (mod n); if y_bit, r = r + x (mod n). For 1 × 5 mod 33, `r_partial` goes 1, 2, 5.*
+> Example, x = 1 and y = 5 = binary 101: `y_bit` is 1 only at steps 3 and 1, so `r_partial` goes 0 → 1 (0 + 1) → 2 (2 × 1) → 5 (2 × 2 + 1). The product 5 is written to `res`.
+
+**Figure 6.5 – The engine finishes.** `io_ready` rises, the IN commits R2 ← 0x1A and the PC advances. *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
 
 ![Result to CPU](doc/rsa_wave/4_result_to_cpu.png)
 
-*Figure 6.5 – The engine finishes. `io_ready` rises, the IN commits R2 ← 0x1A and the PC advances.*
+> Example: `result` = 001A, so `io_rdata` = 1A in the cycle `io_ready` rises; R2 ← 0x1A, and the LEDs later show 0001 1010.
+
+**Figure 6.6 – Debugger: a breakpoint at 8 exponent bits left freezes every engine register (`res = 8404`).** *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
 
 ![Breakpoint](doc/rsa_wave/5_breakpoint_hit.png)
 
-*Figure 6.6 – Debugger: a breakpoint at 8 exponent bits left freezes every engine register (`res = 8404`).*
+> Example: BP_BIT = 8. When `bits_left` reaches 8 in state CHECK, `dbg_halted` rises and `res` stays at 0x8404 until RESUME.
+
+**Figure 6.7 – Three STEP commands: `hold` drops for exactly one clock each time, and the cycle counter goes 168 → 169 → 170 → 171.** *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
 
 ![Three steps](doc/rsa_wave/6_three_steps.png)
 
-*Figure 6.7 – Three STEP commands: `hold` drops for exactly one clock each time, and the cycle counter goes 168 → 169 → 170 → 171.*
+> Example: STEP 1 moves the engine CHECK → MULTIPLY; STEPs 2 and 3 move `steps_left` 16 → 15 → 14. Each STEP adds exactly 1 to `dbg_cycles` (168 → 171).
 
 **Security argument and limits:**
 
@@ -399,9 +444,11 @@ S_MEMIO:   next_state = io_ready ? S_FETCH : S_MEMIO;   // stall while not ready
 assign io_ready = is_ext ? (request & periph_ready) : request;
 ```
 
+**Figure 8.2 – Gradual integration, measured: tests passing after each member's push, replaying the push order on a fresh copy of the starter repository.** *How to read it:* x axis = the order in which members pushed; y axis = tests passing after that push.
+
 ![Gradual integration](doc/img/integration.png)
 
-*Figure 8.2 – Gradual integration, measured: tests passing after each member's push, replaying the push order on a fresh copy of the starter repository.*
+> Example: after push A1 (PC, decoder and the `dsd8_cpu` integration arrive), unit testbenches go from 7 to 11 and conformance programs from 0 to 18, because the core can now run whole programs.
 
 ---
 
@@ -409,60 +456,82 @@ assign io_ready = is_ext ? (request & periph_ready) : request;
 
 The first two diagrams are **GTKWave screenshots of the RTL simulation** (Icarus), made with `run_cycle_trace.bat`. `state` 0, 1, 2, 3 = FETCH, EXECUTE, WRITEBACK, MEM_IO. One clock is 10 ns in simulation and 40 ns on the board.
 
+**Figure 9.1 – T36 multiply (RTL), first 34 cycles.** *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
+
 ![T36 RTL waveform](doc/img/rtl_t36_gtkwave.png)
 
-*Figure 9.1 – T36 multiply (RTL), first 34 cycles.*
+> Example, read along the first instructions:
+>
+> - `state` repeats 0 → 1 → 2.
+> - `rf_we`, `pc_en` and `retire` pulse only in WRITEBACK.
+> - `imem_addr` changes at the edge that ends WRITEBACK.
+> - `120D` (LDI R1, 13) writes R1. `B0A8` (CMP R2, R5) asserts `flags_we` but not `rf_we`. `C004` (JMP) asserts `pc_load`.
 
-- `state` repeats 0 → 1 → 2.
-- `rf_we`, `pc_en` and `retire` pulse only in WRITEBACK.
-- `imem_addr` changes at the edge that ends WRITEBACK.
-- `120D` (LDI R1, 13) writes R1. `B0A8` (CMP R2, R5) asserts `flags_we` but not `rf_we`. `C004` (JMP) asserts `pc_load`.
+**Figure 9.2 – T34 slow I/O (RTL).** *How to read it:* signal names are on the left, time runs left to right; for the CPU, `state` 0 / 1 / 2 / 3 = FETCH / EXECUTE / WRITEBACK / MEM_IO.
 
 ![T34 RTL waveform](doc/img/rtl_t34_gtkwave.png)
 
-*Figure 9.2 – T34 slow I/O (RTL).*
-
-- `OUT 0x40, R1` (`E340`) sits in MEM_IO (state 3) with `io_wr = 1` until the SLOW_ECHO device raises `io_ready`.
-- `IN R5, 0x40` (`EA40`) then waits 7 cycles with `io_rd = 1`.
-- Nothing commits while `io_ready = 0`. In the `io_ready` cycle, `rf_we`, `pc_en` and `retire` fire together.
+> Example, read along the first instructions:
+>
+> - `OUT 0x40, R1` (`E340`) sits in MEM_IO (state 3) with `io_wr = 1` until the SLOW_ECHO device raises `io_ready`.
+> - `IN R5, 0x40` (`EA40`) then waits 7 cycles with `io_rd = 1`.
+> - Nothing commits while `io_ready = 0`. In the `io_ready` cycle, `rf_we`, `pc_en` and `retire` fire together.
 
 The diagrams below are drawn by the cycle-accurate model of our RTL (same cycle counts as Icarus for all 59 programs). The shaded column is the commit cycle, the only kind of cycle in which state changes.
 
+**Figure 9.3 – LDI R1, 0x0D: imm8 goes straight to the write-back mux (`wb_sel = 2`); no flags.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
+
 ![LDI](doc/img/t_ldi.png)
 
-*Figure 9.3 – **LDI R1, 0x0D:** imm8 goes straight to the write-back mux (`wb_sel = 2`); no flags*
+> Example: in the shaded commit cycle `wd` = 0D and `rf_we` = 1, so R1 ← 0x0D at the edge; ZNCV does not change.
+
+**Figure 9.4 – ADD R3, R1, R2: the result is written and all four flags update at the same edge (7F + 01 = 80 → N = 1, V = 1).** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![ADD](doc/img/t_add.png)
 
-*Figure 9.4 – **ADD R3, R1, R2:** the result is written and all four flags update at the same edge (7F + 01 = 80 → N = 1, V = 1)*
+> Example, R1 = 7F and R2 = 01: in the shaded cycle `wd` = 80 and ZNCV becomes 0101 (N = 1, V = 1); the trace line is `0003 002 4650 1 3 80 0 00 00 0101`.
+
+**Figure 9.5 – CMP → BEQ (taken): CMP sets flags but `rf_we` stays 0; BEQ reads Z = 1 and asserts `pc_load`.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![CMP BEQ](doc/img/t_cmp_beq.png)
 
-*Figure 9.5 – **CMP → BEQ (taken):** CMP sets flags but `rf_we` stays 0; BEQ reads Z = 1 and asserts `pc_load`*
+> Example, R1 = R2 = 05: CMP sets Z = 1 without writing a register (`rf_we` = 0); BEQ 0x005 then commits with `pc_load` = 1, so the next FETCH is at 005.
+
+**Figure 9.6 – BNE (not taken): still 3 cycles; `pc_en = 1`, `pc_load = 0`.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![BNE](doc/img/t_bne.png)
 
-*Figure 9.6 – **BNE (not taken):** still 3 cycles; `pc_en = 1`, `pc_load = 0`*
+> Example: `CMP R1, R1` sets Z = 1, so BNE is not taken: `pc_load` = 0 and the PC simply goes to the next address.
+
+**Figure 9.7 – ST [R1], R2 → LD R4, [R1]: the address is the contents of rs1; ST asserts `mem_we`; LD selects DMEM data (`wb_sel = 1`).** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![ST LD](doc/img/t_st_ld.png)
 
-*Figure 9.7 – **ST [R1], R2 → LD R4, [R1]:** the address is the contents of rs1; ST asserts `mem_we`; LD selects DMEM data (`wb_sel = 1`)*
+> Example, R1 = 10 and R2 = 5A: ST writes DMEM[10] ← 5A (`mem_we` = 1); `LD R4, [R1]` then reads 5A into R4 (`wb_sel` = 1).
+
+**Figure 9.8 – JMP 0x003: `pc_load = 1` in the commit cycle; the next FETCH is at the target.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![JMP](doc/img/t_jmp.png)
 
-*Figure 9.8 – **JMP 0x003:** `pc_load = 1` in the commit cycle; the next FETCH is at the target*
+> Example: `JMP 0x003` at PC 001 commits with `pc_load` = 1, so the instruction at 002 is skipped and the next FETCH is at 003.
+
+**Figure 9.9 – OUT 0x02, R3 (LEDs): local port, `io_ready = 1` in the first MEM_IO cycle, so OUT also takes 3 cycles.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![OUT](doc/img/t_out_led.png)
 
-*Figure 9.9 – **OUT 0x02, R3 (LEDs):** local port, `io_ready = 1` in the first MEM_IO cycle, so OUT also takes 3 cycles*
+> Example, R3 = 5B: `io_wr` = 1 and `io_ready` = 1 in the same MEM_IO cycle, so the LEDs become 0101 1011 at that edge.
+
+**Figure 9.10 – OUT / IN to SLOW_ECHO: the device holds `io_ready` low; the request stays asserted and nothing commits until `io_ready = 1`.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![Slow I/O](doc/img/t_slow_io.png)
 
-*Figure 9.10 – **OUT / IN to SLOW_ECHO:** the device holds `io_ready` low; the request stays asserted and nothing commits until `io_ready = 1`*
+> Example: `OUT 0x40, R1` waits until the device raises `io_ready` (port 40 ← 5A); `IN R2, 0x40` then waits again and reads 5A back into R2.
+
+**Figure 9.11 – HLT: retires once (`retire = 1`, `pc_en = 0`) and stays in HALTED, where every enable is 0.** *How to read it:* time runs left to right, one column per clock cycle; the shaded column is the commit cycle.
 
 ![HLT](doc/img/t_hlt.png)
 
-*Figure 9.11 – **HLT:** retires once (`retire = 1`, `pc_en = 0`) and stays in HALTED, where every enable is 0*
+> Example: after the NOP, HLT retires once with `retire` = 1 and `pc_en` = 0; the PC stays where it is and the state stays HALTED.
 
 ### Byte-level execution example
 
@@ -662,9 +731,11 @@ These estimates assume two alternative designs:
 | T34_slow_echo_handshake | 1 092 | 851 | 742 | 1.47× |
 | **all 59 programs** | **30 911** | **20 797** | **15 451** | **2.00×** |
 
+**Figure 14.1 – Cycles for selected programs: measured design versus the two estimates.** *How to read it:* three bars per program: measured, 2-cycle FSM estimate, pipeline estimate; shorter is faster.
+
 ![Performance estimates](doc/img/perf_estimates.png)
 
-*Figure 14.1 – Cycles for selected programs: measured design versus the two estimates.*
+> Example, T36 multiply: 153 cycles now (3 × 51); 102 with a 2-cycle FSM (2 × 51); 69 with the pipeline (51 instructions + 2 fill + 2 × 8 taken branches).
 
 ### Design improvements we foresee
 
@@ -684,9 +755,11 @@ These estimates assume two alternative designs:
 
 ### Yosys
 
+**Figure 15.1 – Yosys schematic of `prog_counter` (`proc; opt; show`): one 9-bit +1 adder, one multiplexer for the branch target, and one 9-bit register with enable and synchronous reset, exactly as in the RTL.** *How to read it:* ovals are ports; boxes are cells ($add adder, $mux multiplexer, $sdffe register with enable and synchronous reset).
+
 ![prog_counter schematic](doc/yosys_asic/2_rtl_prog_counter.png)
 
-*Figure 15.1 – Yosys schematic of `prog_counter` (`proc; opt; show`): one 9-bit +1 adder, one multiplexer for the branch target, and one 9-bit register with enable and synchronous reset, exactly as in the RTL.*
+> Example: with `pc` = 0x004, `pc_en` = 1 and `pc_load` = 0, the `$add` output 0x005 passes through the `$mux` and is stored in the `$sdffe` register at the next edge.
 
 | Module (generic synthesis) | Cells | Flip-flops |
 |---|---|---|
@@ -722,9 +795,9 @@ These estimates assume two alternative designs:
 | 8 GDSII | KLayout | `dsd8_cpu.gds` |
 | 9 Gate-level simulation | Icarus | 42 / 59 programs match the golden trace |
 
-![Routed layout](doc/yosys_asic/layout_routing.jpg)
+**Figure 15.2 – Routed layout of `dsd8_cpu`, metal 2–5: met2 / met3 signal wiring, met4 / met5 power stripes, and I/O pins on the edges.** *How to read it:* the fine lines are signal wires (metal 2 and 3); the evenly spaced straight bands are the power stripes (metal 4 and 5).
 
-*Figure 15.2 – Routed layout of `dsd8_cpu`, metal 2–5: met2 / met3 signal wiring, met4 / met5 power stripes, and I/O pins on the edges.*
+![Routed layout](doc/yosys_asic/layout_routing.jpg)
 
 **Gate-level finding.** The 17 programs that fail on the routed netlist all read data memory before writing it. In silicon the 2 048 memory flip-flops power up unknown (X). Our `initial`-block clear (decision D3) works in simulation and on the FPGA, but not in an ASIC. The fix is a reset-driven or boot-time clear. This difference between FPGA and ASIC was found only because we ran gate-level simulation.
 
@@ -761,6 +834,8 @@ Every stage produced something the next stage could check against. Every bug was
 | Weak cryptographic challenges | some challenges were accepted by wrong keys | exhaustive search over all wrong keys before writing the programs (bugs #10, #14) |
 | Program too large | the client program grew to 515 words with no warning | shortened it and added a 512-word guard (bug #16) |
 | FPGA vs ASIC | memory initialisation only works in simulation and on FPGA | found by gate-level simulation of the routed netlist (§15) |
+| Fair team split | the first split gave one member most of the files | rebalanced to 48 / 48 / 49 by subject and replayed the push order to prove CI stays green |
+
 ### Lessons learned
 
 1. **Decide the microarchitecture on paper first.** We wrote the control-signal table for all 16 opcodes in every state before any RTL. The only logged issue in `control_unit` was six unused-parameter lint warnings (bug #3), not a functional bug.
@@ -778,9 +853,14 @@ Every stage produced something the next stage could check against. Every bug was
    - mutation testing from Jia & Harman;
    - non-blocking assignment rules from Cummings.
 
+
 ---
 
-## 18. References
+The full narration script is in the website's *Video script* page (`website/index.html`).
+
+---
+
+## 17. References
 
 1. Course staff. *DSD-8 Processor Project Specification*; *Project Kickoff* deck; *Architecture & Toolchain Guide* (course handouts).
 2. S. Williams et al. *Icarus Verilog documentation.* <https://steveicarus.github.io/iverilog/>
@@ -811,7 +891,7 @@ Every stage produced something the next stage could check against. Every bug was
 
 ---
 
-## 19. How to run everything
+## 18. How to run everything
 
 Windows: install [Icarus Verilog 12](https://bleyer.org/icarus/) (includes GTKWave) and Python 3, then run from `D:\DSD8-HAQ`:
 
@@ -836,7 +916,7 @@ Board demo (Basys 3): see [`doc/demo_guide.md`](doc/demo_guide.md). Secure top:
 
 ---
 
-## 20. Repository layout
+## 19. Repository layout
 
 ```
 rtl/        17 Verilog modules (core, board top, enclave, mailbox, secure top)
