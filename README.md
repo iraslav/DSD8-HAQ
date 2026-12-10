@@ -856,7 +856,7 @@ Every stage produced something the next stage could check against. Every bug was
 
 ---
 
-The full narration script is in the website's *Video script* page (`website/index.html`).
+The video link: https://drive.google.com/drive/folders/1eSuFnRXSDZH_sQooMQzNPxI4v5sufKBK?usp=drive_link
 
 ---
 
