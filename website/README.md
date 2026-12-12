@@ -23,11 +23,13 @@ Open `index.html` in any modern browser, or serve the folder (`python -m http.se
 | `js/interactive.js` | hero trace, project pipeline, push replay, testbench replay, trace diff, filters, tabs, RSA latency calculator, performance bars, ASIC flow, figure lightbox, copy buttons |
 | `js/waveform.js` + `waveforms/W1.json`–`W16.json` | animated component waveforms; `js/waveform-data.js` is the same specs bundled for `file://` use (regenerate it whenever a JSON file changes) |
 | `js/scroll.js`, `main.js`, `dialog.js`, `diagrams.js`, `theme.js` | scrolling, reveals and pinned flow; component filter and buttons; team dialog and mobile menu; system-diagram packets; theme |
-| `assets/figures/` | README figures converted to WebP (architecture, protocol, GTKWave captures, layout, …) |
+| `assets/figures/` | Project architecture, protocol, GTKWave, and layout figures |
 
 ## Hosting on GitHub Pages
 
-GitHub Pages serves the repository root or a `docs/` folder. Copy the contents of this folder (excluding `PLAN.md` and any `_backup_*.zip`) into `docs/` and enable Pages from that folder.
+The `main` branch deploys this site automatically using `.github/workflows/pages.yml`. The workflow publishes the site files and excludes this plan and the archived backup. Enable **GitHub Actions** as the Pages build and deployment source in the repository's **Settings → Pages** the first time.
+
+Once deployment completes, visit <https://iraslav.github.io/DSD8-HAQ/>.
 
 ## Photo credit
 

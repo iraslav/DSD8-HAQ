@@ -1,0 +1,3 @@
+Asset: hero-board.webp (Digilent Basys 3 Artix-7 FPGA Trainer Board, Rev. C oblique product photo)
+Source: Digilent Store CDN (https://cdn11.bigcommerce.com/s-7gavg/images/stencil/1920w/products/106/6255/Basys3-Rev.C-obl-1000__14394.1749749725.png?c=2), referenced from https://digilent.com/shop/basys-3-amd-artix-7-fpga-trainer-board-recommended-for-introductory-users/
+Licence / Terms of Use: Copyright Digilent, Inc. Downloaded locally (no hotlinking) for non-commercial educational course project presentation relating to Digilent Basys 3 hardware, with attribution to Digilent in the footer.
