@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1090" viewBox="0 0 1800 1090" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#26323E"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A4FC0"/></marker>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#D9DEE3"/></pattern>
+</defs>
+<rect width="1800" height="1090" fill="#FFFFFF"/>
+<rect width="1800" height="1090" fill="url(#grid)" opacity="0.7"/>
+<text x="60" y="56" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="30" font-weight="800" fill="#17212B" text-anchor="start" >DSD-8 core: datapath and control</text>
+<text x="60" y="86" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15.5" font-weight="400" fill="#55616D" text-anchor="start" >Harvard, multi-cycle, one instruction in flight. All architectural state (registers, flags, DMEM, PC) changes at one commit edge.</text>
+<rect x="1150" y="120" width="600" height="118" rx="10" fill="#FFFFFF" stroke="#D5DBE1"/>
+<text x="1166" y="146" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="700" fill="#55616D" text-anchor="start" letter-spacing="1.5">OWNER</text>
+<rect x="1166" y="158" width="16" height="16" rx="3" fill="#2F6FCF"/>
+<text x="1190" y="171" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >A  Abdul Qadeer</text>
+<rect x="1311" y="158" width="16" height="16" rx="3" fill="#C8732A"/>
+<text x="1335" y="171" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >B  Hitesh Kumar</text>
+<rect x="1456" y="158" width="16" height="16" rx="3" fill="#137A57"/>
+<text x="1480" y="171" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >C  Afzal Khan</text>
+<rect x="1601" y="158" width="16" height="16" rx="3" fill="#5B6770"/>
+<text x="1625" y="171" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >shared glue</text>
+<text x="1166" y="202" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="700" fill="#55616D" text-anchor="start" letter-spacing="1.5">WIRES</text>
+<line x1="1166" y1="221" x2="1216" y2="221" stroke="#26323E" stroke-width="2.4"/>
+<line x1="1207" y1="227" x2="1219" y2="215" stroke="#26323E" stroke-width="1.6"/>
+<text x="1230" y="225" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="400" fill="#17212B" text-anchor="start" >data bus (number = width)</text>
+<line x1="1430" y1="221" x2="1480" y2="221" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1492" y="225" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="400" fill="#17212B" text-anchor="start" >control from control_unit</text>
+<circle cx="1695" cy="221" r="4.2" fill="#26323E"/>
+<text x="1706" y="225" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12.5" font-weight="400" fill="#17212B" text-anchor="start" >join</text>
+<rect x="60" y="262" width="1400" height="772" rx="16" fill="#F7F9FB" fill-opacity="0.85" stroke="#9AA5B1" stroke-width="1.6" stroke-dasharray="10 6"/>
+<text x="160" y="292" font-family="'DejaVu Sans Mono', monospace" font-size="16" font-weight="700" fill="#17212B" text-anchor="start" >dsd8_cpu</text>
+<text x="160" y="312" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#55616D" text-anchor="start" >frozen ports, bound by name to tb_dsd8.v</text>
+<rect x="93" y="124" width="270" height="104" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="90" y="120" width="270" height="104" rx="10" fill="#FFFFFF" stroke="#2F6FCF" stroke-width="2"/>
+<path d="M90 130 a10 10 0 0 1 10 -10 h250 a10 10 0 0 1 10 10 v20 h-270 z" fill="#2F6FCF"/>
+<text x="102" y="141" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >instr_memory</text>
+<text x="350" y="141" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >A</text>
+<text x="102" y="172" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >512 × 16, read-only</text>
+<text x="102" y="192" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >combinational read</text>
+<text x="102" y="212" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >lives in dsd8_top / tb_dsd8</text>
+<rect x="98" y="524" width="175" height="116" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="95" y="520" width="175" height="116" rx="10" fill="#FFFFFF" stroke="#2F6FCF" stroke-width="2"/>
+<path d="M95 530 a10 10 0 0 1 10 -10 h155 a10 10 0 0 1 10 10 v20 h-175 z" fill="#2F6FCF"/>
+<text x="107" y="541" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >prog_counter</text>
+<text x="260" y="541" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >A</text>
+<text x="107" y="572" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >9-bit register</text>
+<text x="107" y="592" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >pc_load ? addr9</text>
+<text x="107" y="612" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >        : pc + 1</text>
+<rect x="383" y="334" width="235" height="232" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="380" y="330" width="235" height="232" rx="10" fill="#FFFFFF" stroke="#2F6FCF" stroke-width="2"/>
+<path d="M380 340 a10 10 0 0 1 10 -10 h215 a10 10 0 0 1 10 10 v20 h-235 z" fill="#2F6FCF"/>
+<text x="392" y="351" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >instr_decoder</text>
+<text x="605" y="351" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >A</text>
+<text x="392" y="382" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >opcode   [15:12]</text>
+<text x="392" y="402" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >rd       [11:9]</text>
+<text x="392" y="422" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >rs1 [8:6] rs2 [5:3]</text>
+<text x="392" y="442" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >imm8     [7:0]</text>
+<text x="392" y="462" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >addr9    [8:0]</text>
+<text x="392" y="482" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >port [7:0] dir [8]</text>
+<text x="392" y="502" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >wires only, 0 cells</text>
+<rect x="763" y="334" width="205" height="310" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="760" y="330" width="205" height="310" rx="10" fill="#FFFFFF" stroke="#C8732A" stroke-width="2"/>
+<path d="M760 340 a10 10 0 0 1 10 -10 h185 a10 10 0 0 1 10 10 v20 h-205 z" fill="#C8732A"/>
+<text x="772" y="351" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >register_file</text>
+<text x="955" y="351" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >B</text>
+<text x="772" y="382" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >R0 – R7, 8 × 8 bit</text>
+<text x="772" y="402" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >2 read ports</text>
+<text x="772" y="422" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >1 write port</text>
+<text x="772" y="442" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" ></text>
+<text x="772" y="462" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >reads are async;</text>
+<text x="772" y="482" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >write at the commit</text>
+<text x="772" y="502" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >edge, no bypass</text>
+<text x="772" y="522" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >(old value in the</text>
+<text x="772" y="542" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" > write cycle, R14)</text>
+<path d="M1068 334 L1218 384 L1218 484 L1068 534 L1068 454.0 L1096 434.0 L1068 414.0 Z" fill="#0B1620" opacity="0.06"/>
+<path d="M1065 330 L1215 380 L1215 480 L1065 530 L1065 450.0 L1093 430.0 L1065 410.0 Z" fill="#FFFFFF" stroke="#C8732A" stroke-width="2.2"/>
+<text x="1151" y="412" font-family="'DejaVu Sans Mono', monospace" font-size="18" font-weight="800" fill="#C8732A" text-anchor="middle" >alu</text>
+<text x="1151" y="434" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="400" fill="#55616D" text-anchor="middle" >one 9-bit adder</text>
+<text x="1151" y="450" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="400" fill="#55616D" text-anchor="middle" >b_eff = ~b on</text>
+<text x="1151" y="466" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="400" fill="#55616D" text-anchor="middle" >SUB / CMP</text>
+<text x="1193" y="360" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="800" fill="#C8732A" text-anchor="middle" >B</text>
+<rect x="1068" y="572" width="150" height="74" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="1065" y="568" width="150" height="74" rx="10" fill="#FFFFFF" stroke="#C8732A" stroke-width="2"/>
+<path d="M1065 578 a10 10 0 0 1 10 -10 h130 a10 10 0 0 1 10 10 v20 h-150 z" fill="#C8732A"/>
+<text x="1077" y="589" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >flags_reg</text>
+<text x="1205" y="589" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >B</text>
+<text x="1077" y="620" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >{Z,N,C,V} → CU</text>
+<rect x="1068" y="694" width="150" height="118" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="1065" y="690" width="150" height="118" rx="10" fill="#FFFFFF" stroke="#137A57" stroke-width="2"/>
+<path d="M1065 700 a10 10 0 0 1 10 -10 h130 a10 10 0 0 1 10 10 v20 h-150 z" fill="#137A57"/>
+<text x="1077" y="711" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >data_memory</text>
+<text x="1205" y="711" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >C</text>
+<text x="1077" y="742" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >256 × 8</text>
+<text x="1077" y="762" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >addr  = R[rs1]</text>
+<text x="1077" y="782" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >wdata = R[rd]</text>
+<rect x="383" y="884" width="330" height="130" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="380" y="880" width="330" height="130" rx="10" fill="#FFFFFF" stroke="#137A57" stroke-width="2"/>
+<path d="M380 890 a10 10 0 0 1 10 -10 h310 a10 10 0 0 1 10 10 v20 h-330 z" fill="#137A57"/>
+<text x="392" y="901" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >control_unit</text>
+<text x="700" y="901" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >C</text>
+<text x="392" y="932" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >FETCH → EXECUTE → WRITEBACK</text>
+<text x="392" y="952" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >         └→ MEM_IO (waits)</text>
+<text x="392" y="972" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >WRITEBACK(HLT) → HALTED</text>
+<text x="392" y="992" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >branch: cond selects one flag</text>
+<rect x="748" y="704" width="228" height="120" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="745" y="700" width="228" height="120" rx="10" fill="#FFFFFF" stroke="#5B6770" stroke-width="2"/>
+<path d="M745 710 a10 10 0 0 1 10 -10 h208 a10 10 0 0 1 10 10 v20 h-228 z" fill="#5B6770"/>
+<text x="757" y="721" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >glue 4 · retire</text>
+<text x="757" y="752" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >retire_flags =</text>
+<text x="757" y="772" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" > flags_we ? alu_flags</text>
+<text x="757" y="792" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >          : flags_out</text>
+<text x="757" y="812" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >unused fields forced 0</text>
+<rect x="1508" y="564" width="235" height="160" rx="10" fill="#0B1620" opacity="0.06"/>
+<rect x="1505" y="560" width="235" height="160" rx="10" fill="#FFFFFF" stroke="#137A57" stroke-width="2"/>
+<path d="M1505 570 a10 10 0 0 1 10 -10 h215 a10 10 0 0 1 10 10 v20 h-235 z" fill="#137A57"/>
+<text x="1517" y="581" font-family="'DejaVu Sans Mono', monospace" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start" >io_bus</text>
+<text x="1730" y="581" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end" >C</text>
+<text x="1517" y="612" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >0x00–0x1F decoded here,</text>
+<text x="1517" y="632" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >always ready</text>
+<text x="1517" y="652" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >≥ 0x20 forwarded:</text>
+<text x="1517" y="672" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >peripheral may stall</text>
+<text x="1517" y="692" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="400" fill="#55616D" text-anchor="start" >io_ready = 0 → CPU waits</text>
+<rect x="1545" y="262" width="215" height="262" rx="10" fill="#FFFFFF" stroke="#D5DBE1"/>
+<text x="1559" y="288" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="700" fill="#55616D" text-anchor="start" letter-spacing="1.5">PORT MAP</text>
+<text x="1559" y="312.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x00</text>
+<text x="1629" y="312.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >switches</text>
+<text x="1749" y="312.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R</text>
+<text x="1559" y="330.5" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x01</text>
+<text x="1629" y="330.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >buttons</text>
+<text x="1749" y="330.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R</text>
+<text x="1559" y="349.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x02</text>
+<text x="1629" y="349.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >LEDs</text>
+<text x="1749" y="349.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >W</text>
+<text x="1559" y="367.5" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x10</text>
+<text x="1629" y="367.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >7-seg value</text>
+<text x="1749" y="367.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >W</text>
+<text x="1559" y="386.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x11</text>
+<text x="1629" y="386.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >7-seg enable</text>
+<text x="1749" y="386.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >W</text>
+<text x="1559" y="404.5" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x20–22</text>
+<text x="1629" y="404.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >UART *</text>
+<text x="1749" y="404.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="423.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x30–31</text>
+<text x="1629" y="423.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >timer *</text>
+<text x="1749" y="423.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="441.5" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#17212B" text-anchor="start" >0x40</text>
+<text x="1629" y="441.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#17212B" text-anchor="start" >SLOW_ECHO *</text>
+<text x="1749" y="441.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="460.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#C8732A" text-anchor="start" >0x50–5F</text>
+<text x="1629" y="460.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#C8732A" text-anchor="start" >RSA enclave</text>
+<text x="1749" y="460.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="478.5" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#C8732A" text-anchor="start" >0x60–62</text>
+<text x="1629" y="478.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#C8732A" text-anchor="start" >mailbox</text>
+<text x="1749" y="478.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="497.0" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="600" fill="#C8732A" text-anchor="start" >0x70–7F</text>
+<text x="1629" y="497.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="400" fill="#C8732A" text-anchor="start" >debugger</text>
+<text x="1749" y="497.0" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="end" >R/W</text>
+<text x="1559" y="516" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="10.5" font-weight="400" fill="#55616D" text-anchor="start" >* simulation only · orange = extension</text>
+<path d="M140 520 L140 226" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M140 520 L140 226" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<line x1="134" y1="336" x2="146" y2="324" stroke="#26323E" stroke-width="1.6"/>
+<text x="149" y="334" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="start" >9</text>
+<text x="150" y="250" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >imem_addr = pc</text>
+<path d="M360 172 L497 172 L497 328" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M360 172 L497 172 L497 328" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<line x1="464" y1="178" x2="476" y2="166" stroke="#26323E" stroke-width="1.6"/>
+<text x="470" y="163" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="middle" >16</text>
+<text x="372" y="162" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >imem_data</text>
+<path d="M380 470 L215 470 L215 518" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M380 470 L215 470 L215 518" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<line x1="294" y1="476" x2="306" y2="464" stroke="#26323E" stroke-width="1.6"/>
+<text x="300" y="461" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="middle" >9</text>
+<text x="225" y="462" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >addr9</text>
+<path d="M615 370 L758 370" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M615 370 L758 370" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="625" y="362" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rs1 → ra1</text>
+<path d="M615 410 L758 410" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M615 410 L758 410" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="680" y="402" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rd → wa</text>
+<circle cx="648" cy="410" r="4.2" fill="#26323E"/>
+<path d="M648 410 L648 568 L676 568" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M648 410 L648 568 L676 568" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<path d="M615 450 L632 450 L632 608 L676 608" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M615 450 L632 450 L632 608 L676 608" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="636" y="628" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rs2</text>
+<path d="M678 548 L712 562 L712 616 L678 630 Z" fill="#FFFFFF" stroke="#5B6770" stroke-width="2"/>
+<text x="684" y="572" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >1</text>
+<text x="684" y="612" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >0</text>
+<text x="695.0" y="522" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12" font-weight="700" fill="#5B6770" text-anchor="middle" >glue 2</text>
+<text x="695.0" y="537" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="400" fill="#55616D" text-anchor="middle" >ST / OUT → rd</text>
+<path d="M712 589 L758 589" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M712 589 L758 589" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="716" y="582" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >ra2</text>
+<path d="M450 562 L450 878" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M450 562 L450 878" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="460" y="700" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >opcode, cond</text>
+<line x1="444" y1="646" x2="456" y2="634" stroke="#26323E" stroke-width="1.6"/>
+<text x="459" y="644" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="start" >7</text>
+<path d="M965 400 L1063 400" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M965 400 L1063 400" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="975" y="392" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rd1</text>
+<line x1="1034" y1="406" x2="1046" y2="394" stroke="#26323E" stroke-width="1.6"/>
+<text x="1040" y="391" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="middle" >8</text>
+<circle cx="990" cy="400" r="4.2" fill="#26323E"/>
+<path d="M990 400 L990 722 L1063 722" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M990 400 L990 722 L1063 722" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<path d="M965 575 L1028 575" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M965 575 L1028 575" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="1036" y="600" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rd2</text>
+<circle cx="1028" cy="575" r="4.2" fill="#26323E"/>
+<path d="M1028 575 L1028 470 L1063 470" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1028 575 L1028 470 L1063 470" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<path d="M1028 575 L1028 770 L1063 770" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1028 575 L1028 770 L1063 770" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<path d="M1140 530 L1140 566" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1140 530 L1140 566" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1150" y="553" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#17212B" text-anchor="start" >ZNCV</text>
+<path d="M1215 430 L1328 430" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1215 430 L1328 430" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1222" y="422" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >result</text>
+<path d="M1215 750 L1292 750 L1292 495 L1328 495" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1215 750 L1292 750 L1292 495 L1328 495" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1222" y="742" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >rdata</text>
+<path d="M585 562 L585 850 L1310 850 L1310 560 L1328 560" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M585 562 L585 850 L1310 850 L1310 560 L1328 560" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="595" y="842" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >imm8</text>
+<line x1="794" y1="856" x2="806" y2="844" stroke="#26323E" stroke-width="1.6"/>
+<text x="800" y="841" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="middle" >8</text>
+<path d="M1028 770 L1028 832 L1530 832 L1530 722" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1028 770 L1028 832 L1530 832 L1530 722" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1336" y="824" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >io_wdata = R[rd]</text>
+<path d="M1505 620 L1330 620" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1505 620 L1330 620" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1384" y="612" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >io_rdata</text>
+<path d="M1330 405 L1370 419 L1370 631 L1330 645 Z" fill="#FFFFFF" stroke="#5B6770" stroke-width="2"/>
+<text x="1336" y="434" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >0</text>
+<text x="1336" y="499" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >1</text>
+<text x="1336" y="564" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >2</text>
+<text x="1336" y="624" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" >3</text>
+<text x="1350.0" y="379" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="12" font-weight="700" fill="#5B6770" text-anchor="middle" >glue 1</text>
+<text x="1350.0" y="394" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="400" fill="#55616D" text-anchor="middle" >write-back mux</text>
+<path d="M1370 525 L1420 525 L1420 308 L862 308 L862 328" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M1370 525 L1420 525 L1420 308 L862 308 L862 328" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1100" y="302" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >wd (write-back data)</text>
+<line x1="1414" y1="426" x2="1426" y2="414" stroke="#26323E" stroke-width="1.6"/>
+<text x="1429" y="424" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="start" >8</text>
+<path d="M560 330 L560 282 L1488 282 L1488 660 L1503 660" fill="none" stroke="#FFFFFF" stroke-width="9.4" stroke-linejoin="round"/>
+<path d="M560 330 L560 282 L1488 282 L1488 660 L1503 660" fill="none" stroke="#26323E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ab)"/>
+<text x="1000" y="276" font-family="'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500" fill="#17212B" text-anchor="start" >io_port = IR[7:0]</text>
+<line x1="1454" y1="288" x2="1466" y2="276" stroke="#26323E" stroke-width="1.6"/>
+<text x="1460" y="273" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="600" fill="#55616D" text-anchor="middle" >8</text>
+<path d="M380 960 L115 960 L115 638" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M380 960 L115 960 L115 638" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="125" y="950" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >pc_en, pc_load</text>
+<path d="M862 680 L862 642" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M862 680 L862 642" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="872" y="676" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >rf_we</text>
+<path d="M1252 605 L1217 605" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M1252 605 L1217 605" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="1222" y="594" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >flags_we</text>
+<path d="M1248 790 L1217 790" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M1248 790 L1217 790" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="1222" y="806" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >mem_we</text>
+<path d="M1350 690 L1350 632" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M1350 690 L1350 632" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="1360" y="686" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >wb_sel</text>
+<path d="M710 935 L1600 935 L1600 722" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M710 935 L1600 935 L1600 722" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="1040" y="927" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >io_rd = req &amp; ~dir,  io_wr = req &amp; dir   (glue 3)</text>
+<path d="M1660 722 L1660 985 L712 985" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M1660 722 L1660 985 L712 985" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#ac)"/>
+<text x="1040" y="977" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >io_ready  (0 = hold MEM_IO, nothing commits)</text>
+<path d="M712 905 L740 905" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M712 905 L740 905" fill="none" stroke="#7A4FC0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<text x="748" y="909" font-family="'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#7A4FC0" text-anchor="start" >◂ flags_out (for Bcc)</text>
+<rect x="146" y="680" width="222" height="140" rx="10" fill="#FFFFFF" stroke="#D5DBE1"/>
+<text x="160" y="704" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="11" font-weight="700" fill="#55616D" text-anchor="start" letter-spacing="1">ONE INSTRUCTION, THREE CLOCKS</text>
+<rect x="160" y="718" width="8" height="16" rx="2" fill="#2F6FCF"/>
+<text x="176" y="731" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#17212B" text-anchor="start" >FETCH     IMEM[pc] settles</text>
+<rect x="160" y="742" width="8" height="16" rx="2" fill="#C8732A"/>
+<text x="176" y="755" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#17212B" text-anchor="start" >EXECUTE   regs, ALU, DMEM</text>
+<rect x="160" y="766" width="8" height="16" rx="2" fill="#137A57"/>
+<text x="176" y="779" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#17212B" text-anchor="start" >WRITEBACK commit edge</text>
+<rect x="160" y="790" width="8" height="16" rx="2" fill="#7A4FC0"/>
+<text x="176" y="803" font-family="'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#17212B" text-anchor="start" >MEM_IO    IN/OUT, waits</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowYjU2MGM5NS1mNWVmLTQ5ZjMtYmM4Yy04ODJmNzI0M2Q5NWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMxxvkRDm2ZXY5udmVzbE3wAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmMDhhYTdkZC1kYzExLTQyYjctYmU4OS1kMDkxY2E3YzZkNmJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFOB02efW/416x5rkXR9pjQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggU+YnGz6PGvIYzPyo37Q37Jqx5OcviaJMSeA2OVeVbI6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaGkuX0rRQgbNkStXxi4kw7UAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIE9l/wnj6BjuEKEjz58raOvLgBedqjYgA/B2xTAWlF5/ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZXWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjBiNTYwYzk1LWY1ZWYtNDlmMy1iYzhjLTg4MmY3MjQzZDk1Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU3Zjc0NGYzLTY3NTUtNDU5YS1iZTNiLWEwY2NiN2EzODhlYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBT5icbPo8a8hjM/KjftDfsmrHk5y+JokxJ4DY5V5VsjqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg/Mw5X4eoQ0Ga6Mw0gd2z8vyjYCnvG1rzK0aF+LKv/RmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdZ9/curlS0YvAub4g6EHF2yQEM5TKM2Onpo81F5HCOJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGLEMgvTpHorkaUpG/2sglzku969jPTovWgyGctZgRwjxaDQnc+S/Lo+AJp8knQZRFl6c83ZR6vHP5iyTTRBfDI=</c2pa:manifest></metadata></svg>

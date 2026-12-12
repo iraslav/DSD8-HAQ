@@ -10,17 +10,18 @@ DEBUG:  LDI  R6, 1
         OUT  0x54, R1
         LDI  R1, 0x00
         OUT  0x55, R1
-        LDI  R1, 0x71
+        LDI  R1, 0x3C
         OUT  0x56, R1
-        LDI  R1, 0xA5
+        LDI  R1, 0x5A
         OUT  0x57, R1
-; bit 0: DEBUG mode -> the (debug) private key can be read back
+; bit 0: DEBUG mode -> the private-key register can be read back.
+;        It holds 0x5A3C, a debug-only value: no real key is ever loaded in DEBUG mode.
         IN   R1, 0x56
-        LDI  R2, 0x71
+        LDI  R2, 0x3C
         CMP  R1, R2
         BNE  DBC1
         IN   R1, 0x57
-        LDI  R2, 0xA5
+        LDI  R2, 0x5A
         CMP  R1, R2
         BNE  DBC1
         LDI  R2, 0x01

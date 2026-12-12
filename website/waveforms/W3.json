@@ -1,0 +1,53 @@
+{
+  "id": "W3",
+  "title": "Instruction decoder field slicing",
+  "question": "What is inside one 16-bit word?",
+  "clockNs": 10,
+  "cycles": 6,
+  "signals": [
+    {
+      "name": "instr",
+      "label": "16-bit word",
+      "desc": "Raw instruction word from instr_memory (46C8 then E702).",
+      "kind": "bus",
+      "values": ["46C8", "46C8", "46C8", "E702", "E702", "E702"]
+    },
+    {
+      "name": "opcode",
+      "label": "Opcode [15:12]",
+      "desc": "4-bit operation code: 4 (ADD) then E (IN/OUT).",
+      "kind": "bus",
+      "values": ["4", "4", "4", "E", "E", "E"]
+    },
+    {
+      "name": "rd",
+      "label": "Dest reg [11:9]",
+      "desc": "Destination or I/O register: 3 (R3) for both words.",
+      "kind": "bus",
+      "values": ["3", "3", "3", "3", "3", "3"]
+    },
+    {
+      "name": "rs1",
+      "label": "Source 1 [8:6]",
+      "desc": "Bits 8:6: 3 (R3) for ADD; bit 8 is io_dir = 1 (OUT) in E702.",
+      "kind": "bus",
+      "values": ["3", "3", "3", "4*", "4*", "4*"]
+    },
+    {
+      "name": "rs2",
+      "label": "Source 2 [5:3]",
+      "desc": "Bits 5:3: 1 (R1) for ADD; low port nibble in E702.",
+      "kind": "bus",
+      "values": ["1", "1", "1", "0", "0", "0"]
+    }
+  ],
+  "commit": [2, 5],
+  "callouts": [
+    { "cycle": 0, "text": "opcode 0100 (4) is ADD" },
+    { "cycle": 1, "text": "rd = 3, so R3 is the destination" },
+    { "cycle": 2, "text": "rs1 = 3 and rs2 = 1 are read" },
+    { "cycle": 3, "text": "E702: opcode E, bit 8 = 1 (OUT), port 02, rd = 3" }
+  ],
+  "summary": "46C8 gives opcode 4, rd 3, rs1 3, rs2 1; E702 gives opcode E and rd 3.",
+  "loopSeconds": 8
+}

@@ -1,0 +1,46 @@
+{
+  "id": "W7",
+  "title": "Control unit MEM_IO wait loop",
+  "question": "How does the state machine wait for I/O?",
+  "clockNs": 10,
+  "cycles": 11,
+  "cycleLabels": ["21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
+  "signals": [
+    {
+      "name": "state",
+      "label": "FSM state",
+      "desc": "0 FETCH (21), 1 EXECUTE (22), 3 MEM_IO (23..30), 0 FETCH (31).",
+      "kind": "bus",
+      "values": ["0 FETCH", "1 EXEC", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "3 MEM_IO", "0 FETCH"]
+    },
+    {
+      "name": "io_rd",
+      "label": "I/O read",
+      "desc": "Held high across every MEM_IO cycle until io_ready arrives.",
+      "kind": "bit",
+      "values": [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+    },
+    {
+      "name": "io_ready",
+      "label": "Device ready",
+      "desc": "Low during cycles 23 to 29; rises at cycle 30.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    },
+    {
+      "name": "rf_we",
+      "label": "Reg write",
+      "desc": "High only in cycle 30 when io_ready allows R5 to commit.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    }
+  ],
+  "commit": [9],
+  "callouts": [
+    { "cycle": 2, "text": "Cycle 23: enters MEM_IO with io_rd = 1 and io_ready = 0" },
+    { "cycle": 6, "text": "Cycles 23-29: waits in MEM_IO; rf_we stays 0" },
+    { "cycle": 9, "text": "Cycle 30: io_ready = 1 commits R5 and moves next to FETCH" }
+  ],
+  "summary": "FETCH at 21, EXECUTE at 22, MEM_IO from 23 to 29 with io_ready low, and at 30 io_ready is high and R5 is written.",
+  "loopSeconds": 9
+}

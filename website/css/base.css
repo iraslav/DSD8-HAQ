@@ -1,0 +1,328 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute always wins over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 16px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1.03rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  transition:
+    background-color var(--theme-dur) var(--ease),
+    color var(--theme-dur) var(--ease);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+p {
+  margin: 0 0 1rem;
+  max-width: 70ch;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+code, pre, kbd, .mono {
+  font-family: var(--font-mono);
+}
+
+code {
+  font-size: 0.86em;
+  padding: 0.1em 0.38em;
+  border-radius: 6px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  overflow-wrap: anywhere;
+}
+
+kbd {
+  font-size: 0.82em;
+  padding: 0.08em 0.4em;
+  border-radius: 5px;
+  border: 1px solid var(--glass-border-strong);
+  border-bottom-width: 2px;
+  background: var(--bg-elev);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 300;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: top 200ms var(--ease);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Card surface. Content panels are opaque on purpose: a backdrop-filter blur on
+   ~140 panels has to be recomputed on every scrolled frame and made scrolling
+   stutter. Only the sticky nav and the small fixed index keep a blur. */
+.glass-panel {
+  background-color: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color var(--theme-dur) var(--ease),
+    border-color var(--theme-dur) var(--ease);
+}
+
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .section-index.glass-panel {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Animations inside a region that is off screen are paused (js/interactive.js). */
+[data-anim-scope].is-offscreen,
+[data-anim-scope].is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+/* Pill buttons: pointer-origin fill sweep, small lift, magnetic follow, press + ripple */
+.pill-btn {
+  --mx: 50%;
+  --my: 50%;
+  --tx: 0px;
+  --ty: 0px;
+  --lift: 0px;
+  --scale: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-strong);
+  background-color: var(--bg-elev);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  white-space: nowrap;
+  transform: translate3d(var(--tx), calc(var(--ty) + var(--lift)), 0) scale(var(--scale));
+  transition:
+    transform 320ms var(--ease),
+    color 260ms var(--ease),
+    border-color 260ms var(--ease),
+    background-color var(--theme-dur) var(--ease),
+    box-shadow 260ms var(--ease);
+}
+
+.pill-btn::before {
+  content: "";
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  transition: width 460ms var(--ease), height 460ms var(--ease);
+  z-index: 0;
+}
+
+.pill-btn > span,
+.pill-btn > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.pill-btn:hover {
+  --lift: -2px;
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.pill-btn:hover::before {
+  width: 260%;
+  height: 520%;
+}
+
+.pill-btn:active {
+  --scale: 0.97;
+}
+
+.pill-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pill-btn:disabled::before {
+  display: none;
+}
+
+.pill-btn:disabled:hover {
+  color: var(--text-primary);
+  border-color: var(--glass-border-strong);
+  --lift: 0px;
+}
+
+.pill-btn.is-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 10px 26px -12px var(--accent-glow);
+}
+
+.pill-btn.is-primary::before {
+  background: var(--accent-hover);
+}
+
+.pill-btn.is-selected {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.pill-btn.is-selected:hover {
+  color: var(--accent-contrast);
+}
+
+.pill-btn--icon {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.pill-btn--sm {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+}
+
+.pill-btn .btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  transform: translate(-50%, -50%) scale(0);
+  animation: pill-ripple 580ms var(--ease) forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes pill-ripple {
+  to {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* Scroll reveal baseline (JS adds .is-visible; no-JS stays visible) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity var(--reveal-dur) var(--ease),
+    transform var(--reveal-dur) var(--ease);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pill-btn {
+    transform: none !important;
+  }
+}

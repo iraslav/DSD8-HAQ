@@ -1,0 +1,53 @@
+{
+  "id": "W9",
+  "title": "I/O bus fast local port vs slow peripheral stall",
+  "question": "Why can one port answer at once while another makes the CPU wait?",
+  "clockNs": 10,
+  "cycles": 8,
+  "cycleLabels": ["F", "EX", "MEM", "F", "EX", "WAIT1", "WAIT2", "MEM"],
+  "signals": [
+    {
+      "name": "io_port",
+      "label": "Port addr",
+      "desc": "02 (board LEDs) then 40 (SLOW_ECHO external peripheral).",
+      "kind": "bus",
+      "values": ["02", "02", "02", "40", "40", "40", "40", "40"]
+    },
+    {
+      "name": "io_wr",
+      "label": "Write strobe",
+      "desc": "Asserted during MEM_IO of both OUT instructions.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0, 0, 1, 1, 1]
+    },
+    {
+      "name": "io_rd",
+      "label": "Read strobe",
+      "desc": "Remains low during both OUT instructions.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "name": "io_ready",
+      "label": "Ready handshake",
+      "desc": "1 immediately for port 02; held 0 for two wait cycles on port 40.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0, 0, 0, 0, 1]
+    },
+    {
+      "name": "leds",
+      "label": "LED register",
+      "desc": "Latches 5B (0101 1011) after the port 02 commit edge.",
+      "kind": "bus",
+      "values": ["00", "00", "00", "5B", "5B", "5B", "5B", "5B"]
+    }
+  ],
+  "commit": [2, 7],
+  "callouts": [
+    { "cycle": 2, "text": "OUT 0x02: local port answers in 1 cycle, LEDs latch 5B" },
+    { "cycle": 5, "text": "OUT 0x40: external device holds io_ready = 0 for 2 waits" },
+    { "cycle": 7, "text": "io_ready rises: SLOW_ECHO write commits on cycle 3 of MEM_IO" }
+  ],
+  "summary": "OUT 0x02 writes 5B to the LEDs in one cycle; OUT 0x40 holds io_ready low for two cycles and completes on the third.",
+  "loopSeconds": 8
+}

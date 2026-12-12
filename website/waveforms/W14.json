@@ -1,0 +1,149 @@
+{
+  "id": "W14",
+  "variant": "protocol",
+  "title": "Two-processor key-consistency check and encrypted exchange",
+  "question": "How do the two processors communicate?",
+  "clockNs": 40,
+  "cycles": 9,
+  "cycleLabels": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "note": "22 mailbox bytes total, 14 RSA operations, 5,392 cycles (215.68 us at 25 MHz).",
+  "signals": [
+    {
+      "name": "cpu_a",
+      "label": "CPU A",
+      "desc": "Sends N_A/E_A, handles challenge, sends \"DS\" \"D8\", receives \"OK\" \"!!\".",
+      "kind": "bus",
+      "values": [
+        "N_A, E_A",
+        "recv ch",
+        "wait reply",
+        "verdict?",
+        "\"DS\" 4453",
+        "\"D8\" 4438",
+        "recv OK",
+        "recv !!",
+        "HALT"
+      ]
+    },
+    {
+      "name": "enclave_a",
+      "label": "Enclave A",
+      "desc": "Decrypts challenge with D_A, encrypts reply & data with B's key.",
+      "kind": "bus",
+      "values": [
+        "idle",
+        "Dec_A(ch)",
+        "Enc_B(x)",
+        "Dec_A(600D)",
+        "Enc_B=6E34",
+        "Enc_B=37F1",
+        "Dec_A=4F4B",
+        "Dec_A=2121",
+        "locked"
+      ]
+    },
+    {
+      "name": "mailbox_ab",
+      "label": "Mailbox A -> B",
+      "desc": "Public key once in plaintext, then strictly ciphertext bytes.",
+      "kind": "bus",
+      "values": [
+        "N_A, E_A",
+        "--",
+        "Enc_B(x)",
+        "--",
+        "6E , 34",
+        "37 , F1",
+        "--",
+        "--",
+        "idle"
+      ]
+    },
+    {
+      "name": "mailbox_ba",
+      "label": "Mailbox B -> A",
+      "desc": "Public key once in plaintext, challenge, verdict, and ciphertext.",
+      "kind": "bus",
+      "values": [
+        "N_B, E_B",
+        "Enc_A(ch)",
+        "--",
+        "Enc_A(600D)",
+        "--",
+        "--",
+        "B4 , 7C",
+        "40 , B0",
+        "idle"
+      ]
+    },
+    {
+      "name": "enclave_b",
+      "label": "Enclave B",
+      "desc": "Encrypts challenge & verdict under A, decrypts A's reply & data.",
+      "kind": "bus",
+      "values": [
+        "idle",
+        "Enc_A(ch)",
+        "Dec_B(x)",
+        "Enc_A(600D)",
+        "Dec_B=4453",
+        "Dec_B=4438",
+        "Enc_A=B47C",
+        "Enc_A=40B0",
+        "locked"
+      ]
+    },
+    {
+      "name": "cpu_b",
+      "label": "CPU B",
+      "desc": "Verifies y == ch, issues 600D (or 0BAD), displays \"DS\" \"D8\", replies.",
+      "kind": "bus",
+      "values": [
+        "N_B, E_B",
+        "pick ch",
+        "y == ch?",
+        "send 600D",
+        "show \"DS\"",
+        "show \"D8\"",
+        "\"OK\" 4F4B",
+        "\"!!\" 2121",
+        "HALT"
+      ]
+    }
+  ],
+  "commit": [
+    3,
+    4,
+    6
+  ],
+  "callouts": [
+    {
+      "cycle": 0,
+      "text": "Only N and E cross in plain text"
+    },
+    {
+      "cycle": 1,
+      "text": "B sends Enc_A(challenge); A decrypts and replies Enc_B(x)"
+    },
+    {
+      "cycle": 3,
+      "text": "Keys match: B sends Enc_A(0x600D) (wrong keys send 0x0BAD)"
+    },
+    {
+      "cycle": 4,
+      "text": "\"DS\" (4453) crosses mailbox as 6E, 34 and decrypts in Enclave B"
+    }
+  ],
+  "summary": "The keys cross in plain text; the challenge, reply and verdict follow in order; the verdict 600D opens the channel; the data travels as ciphertext.",
+  "loopSeconds": 11
+}

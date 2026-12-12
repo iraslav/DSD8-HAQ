@@ -1,0 +1,62 @@
+{
+  "id": "W12",
+  "title": "RSA enclave handshake with ordinary IN/OUT",
+  "question": "What does the CPU do while the engine works?",
+  "clockNs": 40,
+  "cycles": 10,
+  "cycleLabels": ["OUT 50", "F/EX", "OUT 58", "START", "IN 5A", "WAIT...", "...", "...", "READY", "NEXT"],
+  "gapColumns": [6, 7],
+  "signals": [
+    {
+      "name": "io_wr",
+      "label": "OUT strobe",
+      "desc": "Writes message 05 to 0x50, then command 01 (ENCRYPT) to 0x58.",
+      "kind": "bit",
+      "values": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "name": "io_data",
+      "label": "Bus data",
+      "desc": "05 (MSG), 01 (CTRL), and 1A (RES = 26) returned to R2.",
+      "kind": "bus",
+      "values": ["05", "--", "01", "--", "00", "00", "...", "...", "1A", "--"]
+    },
+    {
+      "name": "busy",
+      "label": "STATUS busy",
+      "desc": "Stays 1 for ~304 wait cycles while rsa_modexp runs.",
+      "kind": "bit",
+      "values": [0, 0, 0, 1, 1, 1, 1, 1, 0, 0]
+    },
+    {
+      "name": "io_rd",
+      "label": "IN 0x5A strobe",
+      "desc": "CPU reads RES port 0x5A and holds request until done.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 1, 1, 1, 1, 1, 0]
+    },
+    {
+      "name": "io_ready",
+      "label": "Ready handshake",
+      "desc": "Held low while busy = 1; rises as soon as result 1A is ready.",
+      "kind": "bit",
+      "values": [1, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+    },
+    {
+      "name": "cpu_stage",
+      "label": "CPU stage",
+      "desc": "CPU stalls in MEM_IO* for ~304 cycles without polling.",
+      "kind": "bus",
+      "values": ["MEM_IO", "F / EX", "MEM_IO", "F / EX", "MEM_IO*", "MEM_IO*", "...", "...", "MEM_IO", "FETCH"]
+    }
+  ],
+  "commit": [0, 2, 8],
+  "callouts": [
+    { "cycle": 0, "text": "OUT 0x50 writes message 05" },
+    { "cycle": 2, "text": "OUT 0x58 writes 01 (ENCRYPT) and starts the engine" },
+    { "cycle": 5, "text": "IN R2, 0x5A holds CPU in MEM_IO* while busy = 1 (~304 waits)" },
+    { "cycle": 8, "text": "io_ready rises: R2 receives 1A (5^3 mod 33 = 26)" }
+  ],
+  "summary": "Two ordinary OUT instructions start the engine; busy stays high for about 304 cycles; the IN waits in MEM_IO until io_ready rises, and then R2 holds 1A.",
+  "loopSeconds": 9
+}

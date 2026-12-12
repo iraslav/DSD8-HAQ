@@ -1,0 +1,141 @@
+{
+  "id": "W13",
+  "variant": "modexp",
+  "title": "rsa_modexp square-and-multiply bit-serial engine",
+  "question": "How does the engine compute m^e mod N?",
+  "clockNs": 40,
+  "cycles": 10,
+  "cycleLabels": [
+    "INIT",
+    "M1.3",
+    "M1.2",
+    "M1.1",
+    "SQ1",
+    "BIT1",
+    "SQ2",
+    "BIT2",
+    "...",
+    "DONE"
+  ],
+  "gapColumns": [
+    8
+  ],
+  "note": "Toy key Enc(5) with E = 3 (binary 11), N = 33: 306 cycles total.",
+  "signals": [
+    {
+      "name": "exp_bit",
+      "label": "Exponent bit",
+      "desc": "1 for bits 0 and 1 (res*b + b*b), then 0 for the other 14 steps.",
+      "kind": "bit",
+      "values": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "bits_left",
+      "label": "Bits left",
+      "desc": "Counts down 16 exponent bits from LSB to MSB.",
+      "kind": "bus",
+      "values": [
+        "16",
+        "16",
+        "16",
+        "16",
+        "16",
+        "15",
+        "15",
+        "14",
+        "13..1",
+        "0"
+      ]
+    },
+    {
+      "name": "res",
+      "label": "Running result",
+      "desc": "0001 -> 0005 (1*5) -> 001A (5*25 mod 33 = 26), then constant.",
+      "kind": "bus",
+      "values": [
+        "0001",
+        "0001",
+        "0001",
+        "0001",
+        "0005",
+        "0005",
+        "001A",
+        "001A",
+        "001A",
+        "001A"
+      ]
+    },
+    {
+      "name": "b",
+      "label": "Squared base",
+      "desc": "0005 -> 0019 (25) -> 001F (31) as b squares each step.",
+      "kind": "bus",
+      "values": [
+        "0005",
+        "0005",
+        "0005",
+        "0005",
+        "0005",
+        "0019",
+        "0019",
+        "001F",
+        "...",
+        "0001"
+      ]
+    },
+    {
+      "name": "r_partial",
+      "label": "Multiply accum r",
+      "desc": "Bit-serial multiply 1 * 5 mod 33 steps 0 -> 1 -> 2 -> 5.",
+      "kind": "bus",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "5",
+        "SQ",
+        "MUL",
+        "SQ",
+        "SQ",
+        "...",
+        "IDLE"
+      ]
+    }
+  ],
+  "commit": [
+    4,
+    6,
+    9
+  ],
+  "callouts": [
+    {
+      "cycle": 3,
+      "text": "Bit-serial multiply 1 x 5: r_partial steps 0 -> 1 -> 2 -> 5"
+    },
+    {
+      "cycle": 5,
+      "text": "Step 15: res = 0005, b squared to 0019 (25)"
+    },
+    {
+      "cycle": 7,
+      "text": "After 2nd 1-bit: res reaches 001A (26); b = 001F (31)"
+    },
+    {
+      "cycle": 8,
+      "text": "Remaining 14 zero bits square b only; res holds 001A"
+    }
+  ],
+  "summary": "After two steps res is 001A, which is 26; the other 14 steps only square b, so res stays at 001A.",
+  "loopSeconds": 10
+}

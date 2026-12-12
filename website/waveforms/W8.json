@@ -1,0 +1,45 @@
+{
+  "id": "W8",
+  "title": "Data memory store and combinational load",
+  "question": "Does a stored byte come back?",
+  "clockNs": 10,
+  "cycles": 6,
+  "cycleLabels": ["ST F", "ST EX", "ST WB", "LD F", "LD EX", "LD WB"],
+  "signals": [
+    {
+      "name": "mem_we",
+      "label": "Mem write",
+      "desc": "High for one cycle during ST [R1], R2 commit.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0, 0, 0]
+    },
+    {
+      "name": "addr",
+      "label": "Addr (R1)",
+      "desc": "Byte address 40 from register R1.",
+      "kind": "bus",
+      "values": ["40", "40", "40", "40", "40", "40"]
+    },
+    {
+      "name": "wdata",
+      "label": "Write data (R2)",
+      "desc": "Byte A5 from register R2 written at the ST clock edge.",
+      "kind": "bus",
+      "values": ["A5", "A5", "A5", "--", "--", "--"]
+    },
+    {
+      "name": "rdata",
+      "label": "Read data",
+      "desc": "Shows 00 before the store edge, then A5 combinationally for LD.",
+      "kind": "bus",
+      "values": ["00", "00", "00", "A5", "A5", "A5"]
+    }
+  ],
+  "commit": [2, 5],
+  "callouts": [
+    { "cycle": 2, "text": "ST commits: mem_we = 1 writes A5 into addr 40" },
+    { "cycle": 4, "text": "LD reads addr 40 combinationally: rdata returns A5" }
+  ],
+  "summary": "The store writes A5 to address 40, and the later load returns A5.",
+  "loopSeconds": 7
+}

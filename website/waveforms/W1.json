@@ -1,0 +1,39 @@
+{
+  "id": "W1",
+  "title": "Instruction memory combinational fetch",
+  "question": "Where does the instruction come from?",
+  "clockNs": 10,
+  "cycles": 9,
+  "cycleLabels": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+  "signals": [
+    {
+      "name": "pc",
+      "label": "Program counter",
+      "desc": "Address sent from prog_counter (000, then 001, then 002).",
+      "kind": "bus",
+      "values": ["000", "000", "000", "001", "001", "001", "002", "002", "002"]
+    },
+    {
+      "name": "imem_addr",
+      "label": "Memory address",
+      "desc": "9-bit address reaching instr_memory; tracks pc directly.",
+      "kind": "bus",
+      "values": ["000", "000", "000", "001", "001", "001", "002", "002", "002"]
+    },
+    {
+      "name": "instr",
+      "label": "Instruction word",
+      "desc": "16-bit word returned combinationally; holds steady across all 3 cycles.",
+      "kind": "bus",
+      "values": ["1240", "1240", "1240", "14A5", "14A5", "14A5", "3440", "3440", "3440"]
+    }
+  ],
+  "commit": [2, 5, 8],
+  "callouts": [
+    { "cycle": 0, "text": "Address 000 returns 1240 (LDI R1, 0x40) in the same cycle" },
+    { "cycle": 3, "text": "PC steps to 001: instr becomes 14A5 (LDI R2, 0xA5)" },
+    { "cycle": 6, "text": "PC steps to 002: instr becomes 3440 (ST [R1], R2)" }
+  ],
+  "summary": "Address 000 returns 1240 (LDI R1, 0x40) for three cycles, then 001 returns 14A5, then 002 returns 3440.",
+  "loopSeconds": 8
+}

@@ -1,5 +1,6 @@
 // rsa_modexp.v -- modular exponentiation engine: result = base^exp mod n
-// Owner: shared (security-enclave extension; not part of the frozen DSD-8 core).
+// Owner: member B (Hitesh Kumar) -- security-enclave extension; not part of
+// the frozen DSD-8 core.
 //
 // Algorithm: right-to-left binary exponentiation. For each of the W exponent
 // bits, LSB first:   if (bit) res = res*b mod n;   b = b*b mod n.

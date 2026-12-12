@@ -1,6 +1,7 @@
 // cpu_mailbox.v -- byte mailbox between two DSD-8 processors (extension)
 // (named cpu_mailbox because "mailbox" is a SystemVerilog keyword)
-// Owner: shared (security-enclave extension; not part of the frozen DSD-8 core).
+// Owner: member C (Afzal Khan) -- security-enclave extension; not part of
+// the frozen DSD-8 core.
 //
 // Two one-byte channels, A->B and B->A. Each processor sees its own endpoint
 // at the same port addresses (BASE = 0x60 by default):

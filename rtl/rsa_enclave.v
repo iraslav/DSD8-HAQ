@@ -1,5 +1,6 @@
 // rsa_enclave.v -- RSA security enclave with a built-in debug unit (extension)
-// Owner: shared (security-enclave extension; not part of the frozen DSD-8 core).
+// Owner: member A (Abdul Qadeer) -- security-enclave extension; not part of
+// the frozen DSD-8 core.
 //
 // Sits on the peripheral side of io_bus (ports >= 0x20 are forwarded there),
 // in the range the spec leaves free for extensions (0x41-0xFF). The CPU is
@@ -125,18 +126,24 @@ module rsa_enclave #(
     wire        ev_mul, ev_to_res;
     wire [15:0] ev_value;
 
-    // BIST known-answer vectors (expected results from Python pow())
+    // BIST known-answer vectors (expected results from Python pow()).
+    // The self-test uses two dedicated TEST key pairs, never the demo keys:
+    // in DEBUG mode the register view can show the engine's exponent while a
+    // vector runs, so a production private exponent in this table would be
+    // readable by anyone who boots the board in DEBUG mode.
+    //   T1: p = 211, q = 223, N = 0xB7CD, E = 11, D = 0x52C7
+    //   T2: p = 197, q = 227, N = 0xAEAF, E = 13, D = 0x428D
     reg  [15:0] bv_m, bv_e, bv_n, bv_r;
     reg         bv_err;
     always @(*) begin
         case (bist_idx)
-            3'd0: begin bv_m = 16'h4A0B; bv_e = 16'h0011; bv_n = 16'hEC4B; bv_r = 16'h8404; bv_err = 1'b0; end // demo key A, encrypt
-            3'd1: begin bv_m = 16'h8404; bv_e = 16'hA571; bv_n = 16'hEC4B; bv_r = 16'h4A0B; bv_err = 1'b0; end // demo key A, decrypt
-            3'd2: begin bv_m = 16'h4A0B; bv_e = 16'h0013; bv_n = 16'hD987; bv_r = 16'h1BB1; bv_err = 1'b0; end // demo key B, encrypt
-            3'd3: begin bv_m = 16'h1BB1; bv_e = 16'h662B; bv_n = 16'hD987; bv_r = 16'h4A0B; bv_err = 1'b0; end // demo key B, decrypt
+            3'd0: begin bv_m = 16'h1357; bv_e = 16'h000B; bv_n = 16'hB7CD; bv_r = 16'h0294; bv_err = 1'b0; end // test key T1, encrypt
+            3'd1: begin bv_m = 16'h0294; bv_e = 16'h52C7; bv_n = 16'hB7CD; bv_r = 16'h1357; bv_err = 1'b0; end // test key T1, decrypt
+            3'd2: begin bv_m = 16'h1357; bv_e = 16'h000D; bv_n = 16'hAEAF; bv_r = 16'h3B7F; bv_err = 1'b0; end // test key T2, encrypt
+            3'd3: begin bv_m = 16'h3B7F; bv_e = 16'h428D; bv_n = 16'hAEAF; bv_r = 16'h1357; bv_err = 1'b0; end // test key T2, decrypt
             3'd4: begin bv_m = 16'h1234; bv_e = 16'hFFFF; bv_n = 16'hFFFF; bv_r = 16'hEAA6; bv_err = 1'b0; end // all exponent bits
             3'd5: begin bv_m = 16'h0002; bv_e = 16'h8000; bv_n = 16'hFFF1; bv_r = 16'h0100; bv_err = 1'b0; end // single top bit
-            3'd6: begin bv_m = 16'h7FFF; bv_e = 16'h0003; bv_n = 16'h8001; bv_r = 16'h7FF9; bv_err = 1'b0; end // even-ish modulus
+            3'd6: begin bv_m = 16'h7FFF; bv_e = 16'h0003; bv_n = 16'h8001; bv_r = 16'h7FF9; bv_err = 1'b0; end // odd modulus 0x8001
             default: begin bv_m = 16'h0005; bv_e = 16'h0003; bv_n = 16'h0001; bv_r = 16'h0000; bv_err = 1'b1; end // illegal modulus
         endcase
     end

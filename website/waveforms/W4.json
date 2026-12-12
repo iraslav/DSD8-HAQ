@@ -1,0 +1,59 @@
+{
+  "id": "W4",
+  "title": "Register file reads and synchronous write",
+  "question": "When are registers read and written?",
+  "clockNs": 10,
+  "cycles": 4,
+  "cycleLabels": ["FETCH", "EXEC", "WB", "NEXT"],
+  "signals": [
+    {
+      "name": "rs1",
+      "label": "Read addr 1",
+      "desc": "Picks R1 (001) as the first operand.",
+      "kind": "bus",
+      "values": ["001", "001", "001", "---"]
+    },
+    {
+      "name": "rs2",
+      "label": "Read addr 2",
+      "desc": "Picks R2 (010) as the second operand.",
+      "kind": "bus",
+      "values": ["010", "010", "010", "---"]
+    },
+    {
+      "name": "rd",
+      "label": "Write addr",
+      "desc": "Selects R3 (011) as destination.",
+      "kind": "bus",
+      "values": ["011", "011", "011", "---"]
+    },
+    {
+      "name": "rf_we",
+      "label": "Write enable",
+      "desc": "High only in WRITEBACK so R3 updates at that clock edge.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0]
+    },
+    {
+      "name": "rd1 / rd2",
+      "label": "Read data",
+      "desc": "Combinational read outputs returning 7F (R1) and 01 (R2).",
+      "kind": "bus",
+      "values": ["7F/01", "7F/01", "7F/01", "---"]
+    },
+    {
+      "name": "wd",
+      "label": "Write data",
+      "desc": "80 from the ALU, committed into R3 at the WRITEBACK edge.",
+      "kind": "bus",
+      "values": ["---", "80", "80", "---"]
+    }
+  ],
+  "commit": [2],
+  "callouts": [
+    { "cycle": 1, "text": "EXECUTE: rs1 = 001 reads 7F, rs2 = 010 reads 01" },
+    { "cycle": 2, "text": "WRITEBACK: rf_we = 1 writes 80 to R3 at commit" }
+  ],
+  "summary": "In EXECUTE the two reads return 7F and 01; in WRITEBACK rf_we goes high and 80 is written to R3.",
+  "loopSeconds": 7
+}

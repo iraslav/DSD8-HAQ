@@ -1,0 +1,37 @@
+{
+  "id": "W2",
+  "title": "Program counter on a jump",
+  "question": "How does the PC move when a jump executes?",
+  "clockNs": 10,
+  "cycles": 9,
+  "signals": [
+    {
+      "name": "pc",
+      "label": "Program counter",
+      "desc": "9-bit instruction address (000, then 001, then 003).",
+      "kind": "bus",
+      "values": ["000", "000", "000", "001", "001", "001", "003", "003", "003"]
+    },
+    {
+      "name": "pc_en",
+      "label": "PC enable",
+      "desc": "High only on the commit cycle of each instruction.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0, 0, 1, 0, 0, 1]
+    },
+    {
+      "name": "pc_load",
+      "label": "Jump load",
+      "desc": "High only on the jump commit, loading 003 instead of adding one.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 1, 0, 0, 0]
+    }
+  ],
+  "commit": [2, 5, 8],
+  "callouts": [
+    { "cycle": 2, "text": "Instruction at 000 commits: PC steps to 001" },
+    { "cycle": 5, "text": "JMP 0x003 commits: pc_load = 1, so 002 is skipped" }
+  ],
+  "summary": "pc reads 000 for three cycles, 001 for three cycles, then 003 for three cycles; pc_en is high at cycles 2, 5 and 8; pc_load is high at cycle 5.",
+  "loopSeconds": 8
+}

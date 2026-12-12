@@ -1,0 +1,54 @@
+{
+  "id": "W16",
+  "title": "Hardware debugger breakpoint, single-step and resume",
+  "question": "What happens at a breakpoint, a step and a resume?",
+  "clockNs": 40,
+  "cycles": 10,
+  "cycleLabels": ["RUN", "BP!", "HOLD", "STEP1", "STEP2", "STEP3", "HOLD", "RESM", "...", "DONE"],
+  "gapColumns": [8],
+  "signals": [
+    {
+      "name": "dbg_halted",
+      "label": "Debugger halted",
+      "desc": "Rises when bits_left matches BP_BIT (8); clears on RESUME.",
+      "kind": "bit",
+      "values": [0, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+    },
+    {
+      "name": "dbg_hold",
+      "label": "Engine hold",
+      "desc": "Freezes engine registers while high; drops for 1 clock per STEP.",
+      "kind": "bit",
+      "values": [0, 1, 1, 0, 1, 0, 1, 0, 0, 0]
+    },
+    {
+      "name": "res",
+      "label": "Engine res",
+      "desc": "Frozen at 8404 at breakpoint; finishes at 8404.",
+      "kind": "bus",
+      "values": ["8404", "8404", "8404", "8404", "8404", "8404", "8404", "8404", "...", "8404"]
+    },
+    {
+      "name": "dbg_cycles",
+      "label": "Cycle counter",
+      "desc": "Frozen at 168; increments +1 per STEP (169, 170, 171); ends at 305.",
+      "kind": "bus",
+      "values": ["167", "168", "168", "169", "170", "171", "171", "172", "...", "305"]
+    },
+    {
+      "name": "busy",
+      "label": "Engine busy",
+      "desc": "Remains 1 across breakpoint and steps; falls after 305 busy cycles.",
+      "kind": "bit",
+      "values": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+    }
+  ],
+  "commit": [1, 3, 4, 5, 9],
+  "callouts": [
+    { "cycle": 1, "text": "BP_BIT = 8 hit: dbg_halted & dbg_hold rise, res freezes at 8404" },
+    { "cycle": 3, "text": "3 STEPs drop dbg_hold for 1 clock each: dbg_cycles 168 -> 171" },
+    { "cycle": 7, "text": "RESUME clears dbg_halted; engine finishes at 305 busy cycles" }
+  ],
+  "summary": "The breakpoint halts the engine with res at 8404; each step adds one to dbg_cycles, from 168 to 171; resume finishes with 8404 after 305 busy cycles.",
+  "loopSeconds": 9
+}

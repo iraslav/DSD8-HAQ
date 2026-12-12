@@ -6,7 +6,7 @@ Every enclave has a **mode selector** with two options:
 
 | Mode | How to select it on the board | What the enclave does |
 |---|---|---|
-| **SECURE COMMUNICATION** (default) | release reset (SW15 up) normally | Private key write-only, debugger locked out. The two processors verify each other's keys and then exchange **encrypted** data: the sender's enclave encrypts, the receiver's enclave decrypts. |
+| **SECURE COMMUNICATION** (default) | release reset (SW15 up) normally | Private key write-only, debugger locked out. The two processors check that both key pairs are consistent and then exchange **encrypted** data: the sender's enclave encrypts, the receiver's enclave decrypts. |
 | **DEBUG** | **hold BTNU while sliding SW15 up**, then release BTNU | Debugger unlocked. Each processor runs a debug session on its own enclave (self-test cases, breakpoints, stepping, …) and reports the result. No secure communication takes place. |
 
 The selector is a **boot strap**: it is sampled while reset is held and frozen
@@ -19,8 +19,8 @@ branch to the secure protocol or to the debug session.
 # Part 1 — SECURE mode: encrypted channel between two DSD-8 processors
 
 Two DSD-8 processors, each with its own **RSA security enclave**, talk through
-a byte mailbox. **They only exchange data once both private keys are verified
-to match their public keys**, and then **every message is encrypted by the
+a byte mailbox. **They only exchange data once a key-consistency check shows both private keys
+match their public keys**, and then **every message is encrypted by the
 sender's enclave and decrypted by the receiver's enclave**, in both directions.
 
 **Nothing frozen was changed.** The ISA, the eleven core modules, `dsd8_top`,
@@ -71,6 +71,15 @@ only if A decrypted correctly (A's key is right) *and* B decrypted correctly
 (B's key is right). The verdict goes back encrypted for A, so A believes
 "match" only if it can decrypt the token 0x600D with its own key.
 
+**What this check is and is not.** It is a *key-consistency* check: it catches
+a wrongly set private key on either board, which is the fault the switches can
+introduce. It is **not** mutual authentication. Only B actually verifies
+anything; A trusts B's verdict, and anyone who knows A's public key could
+produce Enc_A(0x600D). The challenge is also predictable (attempt number mod 8,
+so the first attempt always uses 0x4A0B), so a recorded answer could be
+replayed. Both would need a random challenge from A and a signature, which a
+16-bit teaching design does not attempt.
+
 **No wrong key can pass.** The 8 challenges have the maximum multiplicative
 order modulo both N_A and N_B. `scripts/check_enclave_keys.py` tries every
 combination of wrong key bytes, 256 (A) × 128 (B) = 32,768 combinations, for
@@ -101,7 +110,7 @@ It is available **only in DEBUG mode**: in SECURE mode every debug port reads
 | Register deposit | write res, b or the exponent while halted (for "what if" debugging); refused while running (error 6) | DBG_CTRL bit 5 |
 | Trace buffer | last 8 multiply results (circular) and a count | TRACE_IDX 0x79, TRACE 0x7A/0x7B, TRACE_CNT 0x7C |
 | Performance counters | engine busy cycles and number of multiplies of the last operation | REG 10, 11 |
-| **Built-in self-test (test cases)** | runs 8 known-answer test vectors through the engine (both demo keys, encrypt and decrypt, all exponent bits, a single top bit, an illegal modulus) and reports pass/fail per vector | DBG_CTRL bit 3, BIST_PASS 0x7D, BIST_FAIL 0x7E |
+| **Built-in self-test (test cases)** | runs 8 known-answer test vectors through the engine (two dedicated **test** key pairs, encrypt and decrypt; all exponent bits; a single top bit; an odd 0x8001 modulus; an illegal modulus). The demo keys are deliberately **not** in this table: see "Key handling" below and reports pass/fail per vector | DBG_CTRL bit 3, BIST_PASS 0x7D, BIST_FAIL 0x7E |
 | Fault injection | stuck-at-0 on the multiplier output, to prove the self-test finds a hardware problem | BP_CTRL bit 4 |
 | Error codes | 1 modulus < 2, 2 message ≥ modulus, 3 command while busy, 4 key write while locked, 5 debug access in SECURE mode, 6 deposit while running | ERR_CODE 0x7F |
 | Status | {BIST done, BIST running, watchpoint hit, breakpoint hit, fault armed, halted, engine busy, debug mode} | DBG_STATUS 0x71 |
@@ -116,7 +125,7 @@ Each processor debugs its own enclave and lights one LED per passed check:
 
 | LED bit | Check | Expected (from Python) |
 |---|---|---|
-| 0 | mode really is DEBUG: the debug private key reads back | D = A571 |
+| 0 | mode really is DEBUG: the private-key register reads back | D = 5A3C (a debug-only value, not a real key) |
 | 1 | built-in self-test: all 8 test cases pass | BIST_PASS = FF |
 | 2 | breakpoint at "8 exponent bits left" halts; inspect registers | res = m¹⁷ = 8404, bits left = 8 |
 | 3 | three single-steps | cycle counter + 3 |
@@ -181,15 +190,39 @@ substitute them, and the peer key is deliberately not locked); no protection
 against timing or power analysis; keys far too small. These are the honest
 limits of a teaching design.
 
+### Key handling (fixed 2026-12-11)
+
+* **Self-test keys.** The BIST table in `rsa_enclave.v` originally used the two
+  demo key pairs, including both private exponents. In DEBUG mode a breakpoint
+  at the start of each self-test vector plus the register view (REG_SEL 5,
+  exponent) showed `A571` and `662B`, so anyone could read the real private
+  keys by booting the board in DEBUG mode. The table now uses two dedicated
+  test key pairs (T1: N = 0xB7CD, E = 11, D = 0x52C7; T2: N = 0xAEAF, E = 13,
+  D = 0x428D), and the DEBUG-mode session loads a debug-only value (0x5A3C)
+  into the private-key register. `tb_rsa_debug` check D12 sets a breakpoint at
+  every self-test vector and fails if the exponent register ever holds a demo
+  private key; it fails on the old RTL and passes on the new one.
+* **Where the secret lives.** Only the low byte of each private exponent comes
+  from the switches; the high byte (0xA5 for A, 0x66 for B) is an immediate in
+  the program image. The secret a user can set is therefore 8 bits for A and 7
+  for B, which is exactly the space `check_enclave_keys.py` searches.
+* **Timing.** A decryption takes 16 + 16 × (16 + popcount(D)) + 2 cycles, and
+  the CPU sees that time as its stall on the RES read. With A's switch byte the
+  time ranges from 338 to 466 cycles and reveals the number of 1-bits in the
+  byte (70 of the 256 values share the correct byte's weight). Ending the loop
+  early when the exponent reaches 0 would speed up the public-key operations
+  but must never be applied to D; a constant-time schedule (always multiply,
+  or a Montgomery ladder) is the fix for D.
+
 ## Tests (self-checking; run by `make test`, `run_icarus_tests.bat` or `run_enclave_demo.bat`)
 
 | Testbench | What it proves |
 |---|---|
-| `tb/tb_rsa_modexp.v` | 400 vectors vs Python `pow()`: both demo keys, corner exponents/moduli, illegal inputs, random; inputs captured at start; latency bound 530. |
+| `tb/tb_rsa_modexp.v` | 400 vectors vs Python `pow()`: both demo keys, corner exponents/moduli, illegal inputs, random; inputs captured at start; latency bound 530. Bulk check: `python3 scripts/rsa_random_check.py` runs 10 000 more random vectors and checks the latency formula on every one. |
 | `tb/tb_rsa_enclave.v` | SECURE mode: debugger locked (all debug ports read 0, a debug HALT has no effect), decode, never ready without request, key read-back, write-only D, encrypt/decrypt, **ENCRYPT_PEER with PN/PE**, m ≥ modulus errors, RES stall, LOCK (own key locked, peer key not), reset. |
 | `tb/tb_cpu_mailbox.v` | both directions, status, delivered once, overflow, simultaneous traffic, stream, reset. |
 | `tb/tb_rsa_cpu.v` | one DSD-8 runs a 9-check enclave self-test program. |
-| `tb/tb_rsa_debug.v` | **every debugger feature** at bus level in DEBUG mode: mode visible, key readable, BIST, breakpoint + register inspection (values from Python), no RES stall, 3 single-steps = 3 cycles, resume (result, 305 cycles, 18 multiplies, trace contents), watchpoint (fires on res, not on b), deposit (changes the result; refused while running), HALT freezes the engine, fault injection detected by BIST, error codes 1–4 and clear. |
+| `tb/tb_rsa_debug.v` | (D12) the self-test never exposes a demo private key through the debugger; **every debugger feature** at bus level in DEBUG mode: mode visible, key readable, BIST, breakpoint + register inspection (values from Python), no RES stall, 3 single-steps = 3 cycles, resume (result, 305 cycles, 18 multiplies, trace contents), watchpoint (fires on res, not on b), deposit (changes the result; refused while running), HALT freezes the engine, fault injection detected by BIST, error codes 1–4 and clear. |
 | `tb/tb_dsd8_secure_debug.v` | the two-processor system booted in **DEBUG mode**: both processors pass all 8 on-chip debug checks (B LEDs FF, display dB, A LEDs FF), no mailbox traffic. |
 | `tb/tb_dsd8_secure_top.v` | **the demo**: A wrong / B wrong / both wrong keys keep the channel closed with no data sent; correct keys open it; "DS","D8" go A→B and "OK","!!" go B→A, only as ciphertext, and are decrypted correctly on the other side. |
 

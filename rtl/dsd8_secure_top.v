@@ -1,5 +1,5 @@
 // dsd8_secure_top.v -- two DSD-8 processors with a secure (RSA-encrypted) channel
-// Owner: shared (security-enclave extension). The frozen dsd8_top and every
+// Owner: member A (Abdul Qadeer) -- security-enclave extension. The frozen dsd8_top and every
 // frozen core module are unchanged; this is a second, separate board top.
 //
 // Each processor has its own RSA enclave holding its own key pair (the

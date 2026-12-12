@@ -1,0 +1,59 @@
+{
+  "id": "W5",
+  "title": "ALU shared 9-bit adder for ADD and SUB",
+  "question": "How does one adder do ADD and SUB?",
+  "clockNs": 10,
+  "cycles": 6,
+  "cycleLabels": ["F1", "EX1", "WB1", "F2", "EX2", "WB2"],
+  "signals": [
+    {
+      "name": "a / b",
+      "label": "Inputs a, b",
+      "desc": "7F, 01 for ADD; then 05, 07 for SUB.",
+      "kind": "bus",
+      "values": ["7F/01", "7F/01", "7F/01", "05/07", "05/07", "05/07"]
+    },
+    {
+      "name": "b_eff",
+      "label": "Effective b",
+      "desc": "b itself (01) for ADD; bitwise ~b (F8) for SUB.",
+      "kind": "bus",
+      "values": ["01", "01", "01", "F8", "F8", "F8"]
+    },
+    {
+      "name": "sum9",
+      "label": "9-bit sum",
+      "desc": "a + b_eff + sub: 080 for ADD, 0FE for SUB (bit 8 is carry).",
+      "kind": "bus",
+      "values": ["080", "080", "080", "0FE", "0FE", "0FE"]
+    },
+    {
+      "name": "result",
+      "label": "Result [7:0]",
+      "desc": "Low 8 bits of sum9: 80 then FE.",
+      "kind": "bus",
+      "values": ["80", "80", "80", "FE", "FE", "FE"]
+    },
+    {
+      "name": "N / C",
+      "label": "Flags N, C",
+      "desc": "N = bit 7 (1, 1); C = bit 8 (0 no carry, 0 borrow).",
+      "kind": "bus",
+      "values": ["1 / 0", "1 / 0", "1 / 0", "1 / 0", "1 / 0", "1 / 0"]
+    },
+    {
+      "name": "flag_v",
+      "label": "Overflow V",
+      "desc": "1 for 7F + 01 (signed overflow); 0 for 05 - 07.",
+      "kind": "bit",
+      "values": [1, 1, 1, 0, 0, 0]
+    }
+  ],
+  "commit": [2, 5],
+  "callouts": [
+    { "cycle": 1, "text": "ADD 7F + 01: sum9 = 080, result = 80, N = 1, C = 0, V = 1" },
+    { "cycle": 4, "text": "SUB 05 - 07: b_eff = F8, sum9 = 0FE, result = FE, C = 0 (borrow)" }
+  ],
+  "summary": "ADD has a 7F, b 01, b_eff 01, sum9 080, result 80, N 1, C 0, V 1. SUB has a 05, b 07, b_eff F8, sum9 0FE, result FE, N 1, C 0, V 0.",
+  "loopSeconds": 8
+}

@@ -1,0 +1,45 @@
+{
+  "id": "W6",
+  "title": "Flag register update and branch check",
+  "question": "When do the flags change?",
+  "clockNs": 10,
+  "cycles": 6,
+  "cycleLabels": ["CMP F", "CMP EX", "CMP WB", "BNE F", "BNE EX", "BNE WB"],
+  "signals": [
+    {
+      "name": "alu_flags",
+      "label": "ALU ZNCV",
+      "desc": "Live flags offered by the ALU (1010 for CMP R1, R1).",
+      "kind": "bus",
+      "values": ["1010", "1010", "1010", "----", "----", "----"]
+    },
+    {
+      "name": "flags_we",
+      "label": "Flags write",
+      "desc": "High only at CMP commit; low for BNE.",
+      "kind": "bit",
+      "values": [0, 0, 1, 0, 0, 0]
+    },
+    {
+      "name": "rf_we",
+      "label": "Reg write",
+      "desc": "Stays low for CMP so no register is modified.",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 0]
+    },
+    {
+      "name": "ZNCV",
+      "label": "Stored flags",
+      "desc": "Updates to 1010 (Z=1, N=0, C=1, V=0) at CMP commit.",
+      "kind": "bus",
+      "values": ["0000", "0000", "0000", "1010", "1010", "1010"]
+    }
+  ],
+  "commit": [2, 5],
+  "callouts": [
+    { "cycle": 2, "text": "CMP R1, R1 commits: flags_we = 1, rf_we = 0" },
+    { "cycle": 4, "text": "Stored Z = 1, so BNE is not taken" }
+  ],
+  "summary": "After CMP R1, R1 the stored flags are Z 1, N 0, C 1, V 0; no register is written; BNE is not taken.",
+  "loopSeconds": 8
+}

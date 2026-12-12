@@ -21,6 +21,9 @@
 //   D9  HALT command freezes the engine; RESUME completes correctly
 //   D10 fault injection makes the self-test fail; removing it passes again
 //   D11 error codes 1, 2, 3, 4 and CLEAR_ERR
+//   D12 the self-test never puts a demo private key into the engine: with a
+//       breakpoint at the start of every vector, the exponent register seen
+//       through the debugger is never D_A = A571 or D_B = 662B
 
 `timescale 1ns/1ps
 
@@ -37,7 +40,7 @@ module tb_rsa_debug;
 
     always #5 clk = ~clk;
 
-    integer errors = 0, t, check = 0;
+    integer errors = 0, t, check = 0, k;
     reg [7:0]  got, lo, hi;
     reg [15:0] v, c0;
 
@@ -91,17 +94,18 @@ module tb_rsa_debug;
 
     initial begin
         repeat (3) @(negedge clk); rst_n = 1;
-        // debug key = demo key A
+        // A's PUBLIC key (N, E); the private-key register gets a debug-only
+        // value (0x5A3C): no real private key is ever loaded in DEBUG mode
         bus_wr(8'h52, 8'h4B); bus_wr(8'h53, 8'hEC); bus_wr(8'h54, 8'h11); bus_wr(8'h55, 8'h00);
-        bus_wr(8'h56, 8'h71); bus_wr(8'h57, 8'hA5);
+        bus_wr(8'h56, 8'h3C); bus_wr(8'h57, 8'h5A);
 
         check = 1;
         bus_rd(8'h59, got); if (got[4] !== 1'b1) fail("STATUS bit 4 (debug mode) not set");
         bus_rd(8'h71, got); if (got[0] !== 1'b1) fail("DBG_STATUS bit 0 (debug mode) not set");
 
         check = 2;
-        expect8(8'h56, 8'h71, "D_LO not readable in DEBUG mode");
-        expect8(8'h57, 8'hA5, "D_HI not readable in DEBUG mode");
+        expect8(8'h56, 8'h3C, "D_LO not readable in DEBUG mode");
+        expect8(8'h57, 8'h5A, "D_HI not readable in DEBUG mode");
 
         check = 3;
         bus_wr(8'h70, 8'h08);                                // RUN_BIST
@@ -205,6 +209,19 @@ module tb_rsa_debug;
         expect8(8'h7F, 8'd4, "error code 4: key write while locked");
         bus_wr(8'h70, 8'h40);
         expect8(8'h7F, 8'd0, "CLEAR_ERR");
+
+        check = 12;
+        bus_wr(8'h73, 8'd16); bus_wr(8'h72, 8'h01);              // break at the start of each vector
+        bus_wr(8'h70, 8'h08);                                    // RUN_BIST
+        for (k = 0; k < 7; k = k + 1) begin                      // vector 7 is the illegal-modulus case
+            wait_dbg(8'h10, "BIST breakpoint not reached");
+            read_reg(4'd5, v);
+            if (v == 16'hA571 || v == 16'h662B) fail("self-test exposes a demo private key");
+            bus_wr(8'h70, 8'h02);                                // RESUME
+        end
+        bus_wr(8'h72, 8'h00);
+        wait_dbg(8'h80, "BIST with breakpoints never finished");
+        expect8(8'h7D, 8'hFF, "BIST pass mask with breakpoints");
 
         if (errors == 0) $display("TESTBENCH: PASS");
         else             $display("TESTBENCH: FAIL (%0d errors)", errors);

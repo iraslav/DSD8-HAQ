@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Design tokens
+   Colours follow the README figures: owner A blue, B orange, C green, and the
+   four FSM states FETCH (blue), EXECUTE (purple), WRITEBACK (green), MEM_IO
+   (orange). `--champagne*` names are kept as aliases for the secondary
+   "signal" colour so the existing waveform renderer keeps working.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #f6f7fb;
+  --bg-surface: #eceff6;
+  --bg-elev: #ffffff;
+  --bg-inset: #e3e7f0;
+  --text-primary: #0d1424;
+  --text-muted: #525d72;
+  --text-faint: #6b7489;
+
+  /* Brand */
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-soft: rgba(67, 56, 202, 0.10);
+  --accent-band: rgba(67, 56, 202, 0.08);
+  --accent-contrast: #ffffff;
+  --accent-glow: rgba(99, 102, 241, 0.35);
+
+  /* Secondary signal colour (bus values, labels) */
+  --signal: #b4610d;
+  --signal-text: #8a4a08;
+  --signal-soft: rgba(201, 118, 28, 0.13);
+  --champagne: var(--signal);
+  --champagne-text: var(--signal-text);
+  --champagne-soft: var(--signal-soft);
+
+  /* Owners (README palette) */
+  --owner-a: #2f6fd0;
+  --owner-b: #b05c10;
+  --owner-c: #13804f;
+  --owner-shared: #5d6676;
+
+  /* FSM states */
+  --st-fetch: #2f6fd0;
+  --st-exec: #8b4fd0;
+  --st-wb: #13804f;
+  --st-memio: #b05c10;
+  --st-halt: #5d6676;
+
+  /* Status */
+  --ok: #0f6b42;
+  --ok-soft: rgba(19, 128, 79, 0.12);
+  --bad: #c2362b;
+  --bad-soft: rgba(194, 54, 43, 0.11);
+  --warn: #7f5500;
+  --warn-soft: rgba(183, 121, 31, 0.14);
+
+  /* Glass */
+  --glass-solid: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(13, 20, 36, 0.09);
+  --glass-border-strong: rgba(13, 20, 36, 0.16);
+  --shadow-soft: 0 18px 44px -22px rgba(13, 20, 36, 0.22);
+  --shadow-card: 0 10px 30px -18px rgba(13, 20, 36, 0.18);
+  --grid-hairline: rgba(13, 20, 36, 0.07);
+  --dot-grid: rgba(13, 20, 36, 0.09);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: var(--font-display); /* legacy alias */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion & layout */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --reveal-dur: 0.8s;
+  --theme-dur: 450ms;
+  --container-max: 1240px;
+  --gutter: clamp(1.1rem, 3vw, 2.5rem);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --nav-h: 64px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #070b14;
+  --bg-surface: #0f1626;
+  --bg-elev: #121a2d;
+  --bg-inset: #0b1120;
+  --text-primary: #e7ecf6;
+  --text-muted: #9aa6bd;
+  --text-faint: #7f8aa2;
+
+  --accent: #8f93ff;
+  --accent-hover: #a7aaff;
+  --accent-soft: rgba(143, 147, 255, 0.15);
+  --accent-band: rgba(143, 147, 255, 0.12);
+  --accent-contrast: #070b14;
+  --accent-glow: rgba(143, 147, 255, 0.35);
+
+  --signal: #f0a24b;
+  --signal-text: #f5b56b;
+  --signal-soft: rgba(240, 162, 75, 0.15);
+
+  --owner-a: #6ea3ff;
+  --owner-b: #f0a04b;
+  --owner-c: #3fca8a;
+  --owner-shared: #9aa6bd;
+
+  --st-fetch: #6ea3ff;
+  --st-exec: #b48cff;
+  --st-wb: #3fca8a;
+  --st-memio: #f0a04b;
+  --st-halt: #9aa6bd;
+
+  --ok: #3fca8a;
+  --ok-soft: rgba(63, 202, 138, 0.14);
+  --bad: #ff7a6e;
+  --bad-soft: rgba(255, 122, 110, 0.14);
+  --warn: #f2c14e;
+  --warn-soft: rgba(242, 193, 78, 0.14);
+
+  --glass-solid: #0f1626;
+  --glass-bg: rgba(15, 22, 38, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --shadow-soft: 0 22px 50px -22px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 14px 34px -18px rgba(0, 0, 0, 0.6);
+  --grid-hairline: rgba(255, 255, 255, 0.07);
+  --dot-grid: rgba(255, 255, 255, 0.07);
+}

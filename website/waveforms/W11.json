@@ -1,0 +1,47 @@
+{
+  "id": "W11",
+  "title": "Board clock divider and button debouncer",
+  "question": "How does a 100 MHz clock become the 25 MHz core clock?",
+  "clockNs": 5,
+  "cycles": 16,
+  "cycleLabels": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"],
+  "note": "Button bounce and 10.5 ms steady hold are illustrative and not to scale.",
+  "signals": [
+    {
+      "name": "clk_100",
+      "label": "Board clock 100 MHz",
+      "desc": "Basys 3 oscillator (10 ns period, shown as 5 ns half-cycles).",
+      "kind": "bit",
+      "values": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]
+    },
+    {
+      "name": "cpu_clk",
+      "label": "Core clock 25 MHz",
+      "desc": "Divided by CLK_DIV = 4 (one full cycle per four clk_100 cycles).",
+      "kind": "bit",
+      "values": [1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]
+    },
+    {
+      "name": "raw",
+      "label": "Raw button",
+      "desc": "Mechanical switch chatters before settling high.",
+      "kind": "bit",
+      "values": [0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    },
+    {
+      "name": "clean",
+      "label": "Clean button",
+      "desc": "Updates once only after 2^20 steady cycles (~10.5 ms).",
+      "kind": "bit",
+      "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+    }
+  ],
+  "commit": [12],
+  "callouts": [
+    { "cycle": 4, "text": "cpu_clk runs at 100 MHz / 4 = 25 MHz (40 ns core period)" },
+    { "cycle": 1, "text": "Mechanical bounce on raw is ignored by the counter" },
+    { "cycle": 12, "text": "After ~10.5 ms steady high, clean button switches to 1" }
+  ],
+  "summary": "clk_100 runs four times faster than cpu_clk; raw changes several times during a press; clean changes once, after the steady period.",
+  "loopSeconds": 8
+}
