@@ -8,7 +8,7 @@ Digital System Design · Course project
 
 </div>
 
-[**Project website**](https://iraslav.github.io/DSD8-HAQ/)
+[**Project website**]([https://iraslav.github.io/DSD8-HAQ/](https://abdul-qadeer-engr.github.io/DSD8-HAQ-web/))
 <!-- Video demonstration: link to be added -->
 
 ---
