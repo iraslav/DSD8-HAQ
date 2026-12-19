@@ -1,0 +1,44 @@
+digraph "instr_decoder" {
+label="instr_decoder";
+rankdir="LR";
+remincross=true;
+n1 [ shape=octagon, label="addr9", color="royalblue4", fontcolor="royalblue4"];
+n2 [ shape=octagon, label="cond", color="royalblue4", fontcolor="royalblue4"];
+n3 [ shape=octagon, label="imm8", color="royalblue4", fontcolor="royalblue4"];
+n4 [ shape=octagon, label="instr", color="black", fontcolor="black"];
+n5 [ shape=octagon, label="io_dir", color="darkgreen", fontcolor="darkgreen"];
+n6 [ shape=octagon, label="opcode", color="royalblue4", fontcolor="royalblue4"];
+n7 [ shape=octagon, label="port", color="black", fontcolor="black"];
+n8 [ shape=octagon, label="rd", color="royalblue4", fontcolor="royalblue4"];
+n9 [ shape=octagon, label="rs1", color="royalblue4", fontcolor="royalblue4"];
+n10 [ shape=octagon, label="rs2", color="royalblue4", fontcolor="royalblue4"];
+{ rank="source"; n4;}
+{ rank="sink"; n1; n10; n2; n3; n5; n6; n7; n8; n9;}
+x0 [ shape=record, style=rounded, label="<s0> 8:8 - 0:0 ", color="black", fontcolor="black" ];
+x1 [ shape=record, style=rounded, label="<s0> 7:0 - 7:0 ", color="black", fontcolor="black" ];
+x2 [ shape=record, style=rounded, label="<s0> 11:9 - 2:0 ", color="black", fontcolor="black" ];
+x3 [ shape=record, style=rounded, label="<s0> 8:0 - 8:0 ", color="black", fontcolor="black" ];
+x4 [ shape=record, style=rounded, label="<s0> 7:0 - 7:0 ", color="black", fontcolor="black" ];
+x5 [ shape=record, style=rounded, label="<s0> 5:3 - 2:0 ", color="black", fontcolor="black" ];
+x6 [ shape=record, style=rounded, label="<s0> 8:6 - 2:0 ", color="black", fontcolor="black" ];
+x7 [ shape=record, style=rounded, label="<s0> 11:9 - 2:0 ", color="black", fontcolor="black" ];
+x8 [ shape=record, style=rounded, label="<s0> 15:12 - 3:0 ", color="black", fontcolor="black" ];
+x3:e -> n1:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<9>"];
+x5:e -> n10:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+x2:e -> n2:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+x4:e -> n3:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<8>"];
+n4:e -> x0:s0:w [color="black", fontcolor="black", label=""];
+n4:e -> x1:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<8>"];
+n4:e -> x2:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+n4:e -> x3:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<9>"];
+n4:e -> x4:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<8>"];
+n4:e -> x5:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+n4:e -> x6:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+n4:e -> x7:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+n4:e -> x8:s0:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+x0:e -> n5:w [color="black", fontcolor="black", label=""];
+x8:e -> n6:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+x1:e -> n7:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<8>"];
+x7:e -> n8:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+x6:e -> n9:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<3>"];
+}

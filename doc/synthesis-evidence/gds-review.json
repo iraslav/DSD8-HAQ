@@ -1,0 +1,38 @@
+{
+  "top": "dsd8_cpu",
+  "gds_sha256": "173bb6dcc48db1eea5656ce79e66d39cae220852af1520f0e94cfc027ec1a507",
+  "die_um": [
+    501.975,
+    501.975
+  ],
+  "window_um": [
+    461.0,
+    0.0,
+    481.0,
+    20.400000000000002
+  ],
+  "net": "io_wr",
+  "net_DEF": "    - io_wr ( PIN io_wr ) ( output54 X ) + USE SIGNAL\n      + ROUTED met2 ( 472190 340 0 ) ( * 16830 )\n      NEW met1 ( 469430 16830 ) ( 472190 * )\n      NEW met1 ( 472190 16830 ) M1M2_PR\n      NEW li1 ( 469430 16830 ) L1M1_PR ;",
+  "geometry_cross_check": {
+    "67/20": {
+      "mask_area_um2": 0.0289,
+      "unmatched_area_um2": 0
+    },
+    "68/20": {
+      "mask_area_um2": 0.4936,
+      "unmatched_area_um2": 0
+    },
+    "69/20": {
+      "mask_area_um2": 2.3694,
+      "unmatched_area_um2": 0
+    },
+    "67/44": {
+      "mask_area_um2": 0.0289,
+      "unmatched_area_um2": 0
+    },
+    "68/44": {
+      "mask_area_um2": 0.0225,
+      "unmatched_area_um2": 0
+    }
+  }
+}

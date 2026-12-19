@@ -1,0 +1,16 @@
+
+4. Printing statistics.
+
+=== data_memory ===
+
+   Number of wires:                 46
+   Number of wire bits:            154
+   Number of public wires:          46
+   Number of public wire bits:     154
+   Number of ports:                  5
+   Number of port bits:             26
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  8
+     RAM256X1S                       8

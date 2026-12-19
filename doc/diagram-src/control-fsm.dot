@@ -1,0 +1,21 @@
+digraph control_fsm {
+  graph [bgcolor="#ffffff", rankdir=LR, pad=0.18, nodesep=0.42, ranksep=0.66, fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", color="#526581", fillcolor="#edf3fa", fontname="Helvetica", fontsize=12, margin="0.15,0.09"];
+  edge [color="#526581", fontname="Helvetica", fontsize=10, arrowsize=0.66];
+  reset [shape=plaintext, style="", label="Synchronous active-low reset\nrst_n = 0"];
+  fetch [label="0  S_FETCH\nNo commit"];
+  exec [label="1  S_EXECUTE\nNo commit"];
+  wb [label="2  S_WB\nretire = 1\nEnable writes by opcode", fillcolor="#e5f4eb"];
+  io [label="3  S_MEMIO\nHold I/O request\nretire = io_ready", fillcolor="#fff1dc"];
+  halt [label="4  S_HALTED\nhalted = 1; no commit", fillcolor="#f0f1f5"];
+  reset -> fetch;
+  fetch -> exec;
+  exec -> wb [label="opcode ≠ E"];
+  exec -> io [label="opcode = E"];
+  wb -> fetch [label="opcode ≠ F", constraint=false];
+  wb -> halt [label="opcode = F"];
+  io -> io [label="io_ready = 0"];
+  io -> fetch [label="io_ready = 1", constraint=false];
+  halt -> halt [label="until reset"];
+  { rank=same; wb; io }
+}

@@ -1,0 +1,32 @@
+
+16. Printing statistics.
+
+=== dsd8_top ===
+
+   Number of wires:                560
+   Number of wire bits:           2138
+   Number of public wires:         212
+   Number of public wire bits:    1078
+   Number of ports:                  8
+   Number of port bits:             35
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                785
+     $scopeinfo                     12
+     BUFG                            2
+     CARRY4                         34
+     FDRE                          235
+     FDSE                            1
+     IBUF                           15
+     INV                           104
+     LUT1                            2
+     LUT2                           68
+     LUT3                           44
+     LUT4                           22
+     LUT5                           25
+     LUT6                          137
+     MUXF7                          38
+     MUXF8                          18
+     OBUF                           20
+     RAM256X1S                       8

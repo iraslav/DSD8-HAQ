@@ -1,0 +1,56 @@
+{
+  "dsd8_cpu": {
+    "drawn_nodes": 94,
+    "drawn_connections": 149,
+    "top_level_ports": 21,
+    "named_module_instances": 7
+  },
+  "prog_counter": {
+    "drawn_nodes": 11,
+    "drawn_connections": 14,
+    "top_level_ports": 6,
+    "named_module_instances": 0
+  },
+  "instr_decoder": {
+    "drawn_nodes": 19,
+    "drawn_connections": 18,
+    "top_level_ports": 10,
+    "named_module_instances": 0
+  },
+  "register_file": {
+    "drawn_nodes": 37,
+    "drawn_connections": 95,
+    "top_level_ports": 9,
+    "named_module_instances": 0
+  },
+  "alu": {
+    "drawn_nodes": 78,
+    "drawn_connections": 130,
+    "top_level_ports": 8,
+    "named_module_instances": 0
+  },
+  "flags_reg": {
+    "drawn_nodes": 8,
+    "drawn_connections": 9,
+    "top_level_ports": 5,
+    "named_module_instances": 0
+  },
+  "data_memory": {
+    "drawn_nodes": 11,
+    "drawn_connections": 21,
+    "top_level_ports": 5,
+    "named_module_instances": 0
+  },
+  "control_unit": {
+    "drawn_nodes": 117,
+    "drawn_connections": 220,
+    "top_level_ports": 16,
+    "named_module_instances": 0
+  },
+  "dsd8_top": {
+    "drawn_nodes": 65,
+    "drawn_connections": 93,
+    "top_level_ports": 8,
+    "named_module_instances": 5
+  }
+}
