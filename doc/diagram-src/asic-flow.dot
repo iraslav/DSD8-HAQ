@@ -1,0 +1,26 @@
+digraph asic_flow {
+  graph [bgcolor="#ffffff", rankdir=TB, pad=0.16, nodesep=0.32, ranksep=0.44];
+  node [shape=box, style="rounded,filled", color="#526581", fillcolor="#edf3fa",
+        fontname="Helvetica", fontsize=13, margin="0.16,0.10"];
+  edge [color="#526581", fontname="Helvetica", fontsize=10, arrowsize=0.65];
+  rtl [label="Base CPU Verilog"];
+  generic [label="Yosys\nFlatten to generic gates", fillcolor="#e4f0ff"];
+  asic [label="Yosys + ABC\nMap to Sky130 HD cells", fillcolor="#e4f0ff"];
+  replay [label="Icarus / zero delay\nRTL and generic-netlist replay\n59 reference trace matches", fillcolor="#e7f4eb"];
+  phys [label="OpenROAD\nFloorplan, power grid, placement\nClock tree, routing", fillcolor="#f4eefc"];
+  wave [label="GTKWave\nRead simulation VCDs", fillcolor="#e7f4eb"];
+  gds [label="KLayout\nRouted DEF + cell GDS → GDSII", fillcolor="#f4eefc"];
+  limits [label="Not established by this run\nExtracted timing sign-off,\nfoundry DRC/LVS, or routed-netlist replay",
+          style="rounded,dashed,filled", fillcolor="#f5f6f8", fontsize=11];
+  rtl -> generic;
+  rtl -> asic;
+  rtl -> replay [label="RTL baseline", style=dashed];
+  generic -> replay [label="generic netlist"];
+  replay -> wave;
+  asic -> phys [label="mapped netlist"];
+  phys -> gds [label="routed DEF"];
+  gds -> limits [style=dashed, arrowhead=none];
+  {rank=same; generic; asic }
+  {rank=same; replay; phys }
+  {rank=same; wave; gds }
+}

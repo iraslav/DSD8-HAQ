@@ -1,0 +1,329 @@
+
+16. Printing statistics.
+
+=== $paramod$62bdb3e808b0eb45afc330372984a10463136ade\instr_memory ===
+
+   Number of wires:                 29
+   Number of wire bits:             52
+   Number of public wires:           4
+   Number of public wire bits:      27
+   Number of ports:                  3
+   Number of port bits:             26
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 40
+     $_ANDNOT_                       9
+     $_AND_                          3
+     $_MUX_                         14
+     $_NAND_                         2
+     $_NOR_                          2
+     $_NOT_                          3
+     $_OR_                           5
+     $_XNOR_                         1
+     $_XOR_                          1
+
+=== $paramod$d99f4220ba64fd351225b19463fbe7ff4313ee6c\btn_debounce ===
+
+   Number of wires:                214
+   Number of wire bits:            515
+   Number of public wires:          11
+   Number of public wire bits:     122
+   Number of ports:                  4
+   Number of port bits:             12
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                408
+     $_ANDNOT_                      62
+     $_AND_                         11
+     $_NAND_                        44
+     $_NOR_                          2
+     $_NOT_                          6
+     $_ORNOT_                        7
+     $_OR_                          61
+     $_SDFFE_PN0P_                   5
+     $_SDFF_PN0_                    10
+     $_SDFF_PP0_                   100
+     $_XNOR_                        44
+     $_XOR_                         56
+
+=== $paramod\seg7_driver\REFRESH_BITS=s32'00000000000000000000000000010001 ===
+
+   Number of wires:                 85
+   Number of wire bits:            157
+   Number of public wires:           9
+   Number of public wire bits:      49
+   Number of ports:                  6
+   Number of port bits:             29
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                119
+     $_ANDNOT_                      24
+     $_AND_                          9
+     $_MUX_                         18
+     $_NAND_                        11
+     $_NOR_                          5
+     $_NOT_                          1
+     $_ORNOT_                        8
+     $_OR_                           9
+     $_SDFF_PN0_                    17
+     $_XNOR_                         5
+     $_XOR_                         12
+
+=== alu ===
+
+   Number of wires:                220
+   Number of wire bits:            251
+   Number of public wires:          11
+   Number of public wire bits:      42
+   Number of ports:                  8
+   Number of port bits:             32
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                220
+     $_ANDNOT_                     100
+     $_AND_                          1
+     $_MUX_                          1
+     $_NAND_                        11
+     $_NOR_                         16
+     $_NOT_                         10
+     $_ORNOT_                        6
+     $_OR_                          44
+     $_XNOR_                         9
+     $_XOR_                         22
+
+=== control_unit ===
+
+   Number of wires:                110
+   Number of wire bits:            123
+   Number of public wires:          21
+   Number of public wire bits:      34
+   Number of ports:                 16
+   Number of port bits:             25
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                102
+     $_ANDNOT_                      40
+     $_AND_                          8
+     $_DFF_P_                        5
+     $_MUX_                          1
+     $_NAND_                         8
+     $_NOR_                          6
+     $_NOT_                          4
+     $_ORNOT_                        7
+     $_OR_                          22
+     $_XNOR_                         1
+
+=== data_memory ===
+
+   Number of wires:               2854
+   Number of wire bits:           4698
+   Number of public wires:         262
+   Number of public wire bits:    2106
+   Number of ports:                  5
+   Number of port bits:             26
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               4648
+     $_ANDNOT_                     256
+     $_DFFE_PP_                   2048
+     $_MUX_                       2040
+     $_NAND_                         4
+     $_ORNOT_                        8
+     $_OR_                         292
+
+=== dsd8_cpu ===
+
+   Number of wires:                105
+   Number of wire bits:            283
+   Number of public wires:          53
+   Number of public wire bits:     231
+   Number of ports:                 21
+   Number of port bits:            114
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                104
+     $_ANDNOT_                      29
+     $_AND_                         29
+     $_MUX_                         15
+     $_NAND_                         2
+     $_NOR_                          1
+     $_ORNOT_                       19
+     $_OR_                           2
+     alu                             1
+     control_unit                    1
+     data_memory                     1
+     flags_reg                       1
+     instr_decoder                   1
+     prog_counter                    1
+     register_file                   1
+
+=== dsd8_top ===
+
+   Number of wires:                 84
+   Number of wire bits:            327
+   Number of public wires:          43
+   Number of public wire bits:     256
+   Number of ports:                  8
+   Number of port bits:             35
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 81
+     $_ANDNOT_                       7
+     $_DFFE_PN_                      1
+     $_DFF_P_                        4
+     $_NAND_                         7
+     $_NOT_                          2
+     $_ORNOT_                        1
+     $_OR_                          23
+     $_SDFF_PN0_                    16
+     $_XNOR_                         7
+     $_XOR_                          8
+     $paramod$62bdb3e808b0eb45afc330372984a10463136ade\instr_memory      1
+     $paramod$d99f4220ba64fd351225b19463fbe7ff4313ee6c\btn_debounce      1
+     $paramod\seg7_driver\REFRESH_BITS=s32'00000000000000000000000000010001      1
+     dsd8_cpu                        1
+     io_bus                          1
+
+=== flags_reg ===
+
+   Number of wires:                  5
+   Number of wire bits:             11
+   Number of public wires:           5
+   Number of public wire bits:      11
+   Number of ports:                  5
+   Number of port bits:             11
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  4
+     $_SDFFE_PN0P_                   4
+
+=== instr_decoder ===
+
+   Number of wires:                 10
+   Number of wire bits:             58
+   Number of public wires:          10
+   Number of public wire bits:      58
+   Number of ports:                 10
+   Number of port bits:             58
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  0
+
+=== io_bus ===
+
+   Number of wires:                 86
+   Number of wire bits:            160
+   Number of public wires:          19
+   Number of public wire bits:      93
+   Number of ports:                 19
+   Number of port bits:             93
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                102
+     $_ANDNOT_                      17
+     $_AND_                         11
+     $_MUX_                          9
+     $_NOR_                          8
+     $_NOT_                          2
+     $_ORNOT_                       12
+     $_OR_                          19
+     $_SDFFE_PN0P_                  24
+
+=== prog_counter ===
+
+   Number of wires:                 35
+   Number of wire bits:             51
+   Number of public wires:           6
+   Number of public wire bits:      22
+   Number of ports:                  6
+   Number of port bits:             22
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 38
+     $_ANDNOT_                       3
+     $_AND_                          3
+     $_MUX_                          9
+     $_NAND_                         3
+     $_NOT_                          1
+     $_ORNOT_                        1
+     $_OR_                           1
+     $_SDFFE_PN0P_                   9
+     $_XNOR_                         1
+     $_XOR_                          7
+
+=== register_file ===
+
+   Number of wires:                144
+   Number of wire bits:            227
+   Number of public wires:          17
+   Number of public wire bits:     100
+   Number of ports:                  9
+   Number of port bits:             36
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                207
+     $_ANDNOT_                       8
+     $_AND_                          1
+     $_MUX_                        112
+     $_NAND_                         1
+     $_NOT_                          2
+     $_ORNOT_                        2
+     $_OR_                          17
+     $_SDFFCE_PN0P_                 64
+
+=== design hierarchy ===
+
+   dsd8_top                          1
+     $paramod$62bdb3e808b0eb45afc330372984a10463136ade\instr_memory      1
+     $paramod$d99f4220ba64fd351225b19463fbe7ff4313ee6c\btn_debounce      1
+     $paramod\seg7_driver\REFRESH_BITS=s32'00000000000000000000000000010001      1
+     dsd8_cpu                        1
+       alu                           1
+       control_unit                  1
+       data_memory                   1
+       flags_reg                     1
+       instr_decoder                 1
+       prog_counter                  1
+       register_file                 1
+     io_bus                          1
+
+   Number of wires:               3981
+   Number of wire bits:           6913
+   Number of public wires:         471
+   Number of public wire bits:    3151
+   Number of ports:                120
+   Number of port bits:            519
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               6061
+     $_ANDNOT_                     555
+     $_AND_                         76
+     $_DFFE_PN_                      1
+     $_DFFE_PP_                   2048
+     $_DFF_P_                        9
+     $_MUX_                       2219
+     $_NAND_                        93
+     $_NOR_                         40
+     $_NOT_                         31
+     $_ORNOT_                       71
+     $_OR_                         495
+     $_SDFFCE_PN0P_                 64
+     $_SDFFE_PN0P_                  42
+     $_SDFF_PN0_                    43
+     $_SDFF_PP0_                   100
+     $_XNOR_                        68
+     $_XOR_                        106

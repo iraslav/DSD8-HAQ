@@ -1,0 +1,25 @@
+digraph "flags_reg" {
+label="flags_reg";
+rankdir="LR";
+remincross=true;
+n3 [ shape=octagon, label="clk", color="firebrick3", fontcolor="firebrick3"];
+n4 [ shape=octagon, label="flags_in", color="black", fontcolor="black"];
+n5 [ shape=octagon, label="flags_out", color="royalblue4", fontcolor="royalblue4"];
+n6 [ shape=octagon, label="flags_we", color="darkorchid4", fontcolor="darkorchid4"];
+n7 [ shape=octagon, label="rst_n", color="firebrick3", fontcolor="firebrick3"];
+{ rank="source"; n3; n4; n6; n7;}
+{ rank="sink"; n5;}
+c11 [ shape=record, label="{{<p8> CLK|<p9> D}|$1338\n$dff|{<p10> Q}}",  ];
+c16 [ shape=record, label="{{<p12> A|<p13> B|<p14> S}|$1217\n$mux|{<p15> Y}}",  ];
+v0 [ label="4'0000" ];
+c17 [ shape=record, label="{{<p12> A|<p13> B|<p14> S}|$1220\n$mux|{<p15> Y}}",  ];
+c17:p15:e -> c11:p9:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+c16:p15:e -> c17:p13:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+n3:e -> c11:p8:w [color="firebrick3", fontcolor="firebrick3", label=""];
+n4:e -> c16:p13:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+c11:p10:e -> n5:w [color="royalblue4", fontcolor="royalblue4", style="setlinewidth(3)", label="<4>"];
+n5:e -> c16:p12:w [color="royalblue4", fontcolor="royalblue4", style="setlinewidth(3)", label="<4>"];
+n6:e -> c16:p14:w [color="darkorchid4", fontcolor="darkorchid4", label=""];
+n7:e -> c17:p14:w [color="firebrick3", fontcolor="firebrick3", label=""];
+v0:e -> c17:p12:w [color="black", fontcolor="black", style="setlinewidth(3)", label="<4>"];
+}

@@ -52,15 +52,15 @@ Digital System Design · Course project
 
 ## Executive summary
 
-DSD-8 is the 8-bit processor defined by the course specification: sixteen instructions in five formats, eight registers, a 512-word instruction memory, a 256-byte data memory and memory-mapped I/O with a ready handshake. The specification fixed the ISA, the module names and every port list. Every line of behaviour behind those ports was ours to write.
+DSD-8 is the 8-bit processor defined by the course specification: sixteen instructions in five formats, eight registers, a 512-word instruction memory, a 256-byte data memory and a separate port-addressed I/O space with a ready handshake. The specification fixed the ISA, the module names and every port list. Every line of behaviour behind those ports was ours to write.
 
 We built the core as a **multi-cycle state machine with exactly one instruction in flight**. Each instruction takes FETCH, EXECUTE and WRITEBACK, one clock each, and all architectural state changes at a single commit edge. IN and OUT replace WRITEBACK with a MEM_IO state that waits for as long as the device holds `io_ready` low. We chose this over a pipeline on purpose: the graded trace has to show one line per instruction in program order, and with one instruction in flight that holds by construction instead of by hazard logic.
 
-Verification was where most of the effort went. The design passes **19 / 19** self-checking unit testbenches, **42 / 42** conformance programs and **17 / 17** extra and seeded-random programs, each compared line by line against the course's golden simulator. To check that these tests actually catch faults, we injected **35** classic bugs one at a time; **all 35** were caught, and the analysis showed that no single test layer would have caught them all on its own.
+Verification was where most of the effort went. The design passes **19 / 19** self-checking unit testbenches, **42 / 42** local conformance cases (40 team-authored programs and two supplied samples) and **17 / 17** extra and seeded-random programs, each compared line by line against the course's golden simulator. To check that these tests actually catch faults, we injected **35** classic bugs one at a time; **all 35** were caught, and the analysis showed that no single test layer would have caught them all on its own.
 
 On top of the frozen core we added an **RSA security enclave**. Two DSD-8 processors, each with its own enclave, first check that both boards hold consistent key pairs and then exchange only ciphertext, driven purely by ordinary `OUT` and `IN` instructions. The same block has a **hardware debugger** (breakpoints, single-step, register view, self-test), available only after a reset into DEBUG mode, and reset clears every key. The engine matches Python's `pow()` on **10 400** test vectors, its cycle count matches the formula we derive from the algorithm on every one of 10 000 random operations, and **15 / 15** bugs injected into the extension are caught. During the final review we also found and fixed a real flaw in our own design: the self-test table held the demo private keys, which the debugger could read (§8.10).
 
-Finally we synthesised the core for the Basys 3 (**238 LUTs, 1.1 %**) and took it through a complete open-source **RTL-to-GDSII** flow in SkyWater 130 nm (**0.25 mm², timing met at 50 MHz, 8.0 mW**). Gate-level simulation of the routed netlist found the one thing simulation and the FPGA had hidden from us: our data-memory initialisation does not exist in silicon. That finding is documented in [Section 9](#9-synthesis-fpga-and-rtl-to-gdsii).
+Finally we synthesised the base board design for Artix-7 (see the versioned resource results in §9) and took the core through a complete open-source **RTL-to-GDSII** flow in SkyWater 130 nm (**0.25 mm², timing met at 50 MHz, 8.0 mW**). Gate-level simulation of the routed netlist found the one thing simulation and the FPGA had hidden from us: our data-memory initialisation does not exist in silicon. That finding is documented in [Section 9](#9-synthesis-fpga-and-rtl-to-gdsii).
 
 <p align="center">
   <img src="doc/img/overview.png" width="100%" alt="DSD-8 project overview">
@@ -74,13 +74,13 @@ Finally we synthesised the core for the Basys 3 (**238 LUTs, 1.1 %**) and took i
 |---|---|---|
 | Static lint (Verilator `-Wall`) | clean on both top levels | `make lint` · [§4](#4-tools) |
 | Unit testbenches | **19 / 19 pass** | `make test` · [§12](#12-testbench-design-strategy) |
-| Conformance (T01–T40 + 2 specification samples) | **42 / 42 traces identical** to the golden model | `make conformance` · [§13](#13-performance-on-our-testbenches) |
+| Local conformance (40 team-authored T01–T40 cases + 2 supplied samples) | **42 / 42 traces identical** to the golden model | `make conformance` · [§13](#13-performance-on-our-testbenches) |
 | Extra directed + 10 seeded random programs | **17 / 17 traces identical** | `make extra` |
 | Fault injection (mutation testing) | **35 / 35** injected bugs caught | `scripts/mutation_check.py` · [`doc/mutation_results.md`](doc/mutation_results.md) |
 | Decoder | all **65 536** instruction words checked | `tb/tb_instr_decoder.v` |
 | ALU | **96 000** constrained-random operand pairs, 0 mismatches | `tb/tb_alu_random.v` |
-| Average CPI, 59 programs | **3.056** (3 + I/O wait cycles) | [§15](#15-cpi-bottlenecks-and-improvements) |
-| FPGA, core (`dsd8_top`) | **238 LUTs (1.1 %)**, 236 FF | [§9](#9-synthesis-fpga-and-rtl-to-gdsii) |
+| Instruction-weighted RTL CPI, 59 programs | **3.056** (3 + I/O wait cycles) | [§15](#15-cpi-bottlenecks-and-improvements) |
+| Artix-7 synthesis (`dsd8_top`, Yosys 0.52, T36 ROM) | **298 LUT primitives**, 236 FF, 8 distributed RAM primitives | [§9](#9-synthesis-fpga-and-rtl-to-gdsii) |
 | FPGA, secure system (`dsd8_secure_top`) | 2 806 LUTs (13.5 %), 1 445 FF | [§9](#9-synthesis-fpga-and-rtl-to-gdsii) |
 | ASIC, sky130 | **0.25 mm²**, setup slack **+6.54 ns at 50 MHz**, f<sub>max</sub> ≈ 74 MHz, 8.0 mW, 0 DRC | `asic/run_asic.sh` |
 | Gate-level simulation of the routed netlist | 42 / 59 match; all 17 failures traced to one cause | [§9](#9-synthesis-fpga-and-rtl-to-gdsii) |
@@ -220,10 +220,10 @@ The core modules follow the A / B / C split that the specification itself prescr
 ## 4. Tools
 
 <p align="center">
-  <img src="doc/img/toolchain.png" width="100%" alt="Tool flow">
+  <img src="doc/img/flow/tool-flow.svg" width="100%" alt="Tool flow">
 </p>
 
-**Figure 4 · From source to silicon.** Ten steps, each naming the tool, its job in this project and what it produces. A change to `rtl/alu.v`, for example, is edited in VS Code, simulated with Icarus, inspected in GTKWave, linted by Verilator, checked against the golden model by the Python runner and gated by CI on GitHub; Yosys, OpenROAD and KLayout then take it to a layout.
+**Figure 4 · Build and verification flow.** Simulation creates two different artifacts: a retirement trace for the reference comparison and a VCD for waveform inspection. Synthesis and place-and-route are shown on a separate branch. [Editable Graphviz source](doc/diagram-src/tool-flow.dot).
 
 <p align="center">
   <img src="doc/img/tools.png" width="100%" alt="Tools in use">
@@ -239,7 +239,7 @@ The core modules follow the A / B / C split that the specification itself prescr
 | **Verilator** `--lint-only -Wall` | not pinned (distribution package in CI and WSL) | static checks on every push | finds width mismatches, unused signals and inferred latches that simulation never complains about |
 | **Python 3** | 3.x (standard library only) | assembler, golden simulator, test runners, random-program generator, mutation script, RSA checks | the course tools were Python, so our scripts reuse them |
 | **Git + GitHub** (Actions, CODEOWNERS) | — | branches, reviewed pull requests, CI | required by the course workflow, and it enforced our ownership rules |
-| **Yosys** | 0.33 | hierarchy checks, RTL schematics, cell counts, Artix-7 and sky130 synthesis | open source, runs on Windows and Linux |
+| **Yosys** | 0.33 (archived flow); 0.52 (README rerun) | hierarchy checks, RTL schematics, cell counts, Artix-7 and sky130 synthesis | open source, runs on Windows and Linux |
 | **OpenROAD** + **SkyWater sky130** PDK | OpenROAD 2022 build (litex-hub conda); `open_pdks.sky130a` | floorplan, power grid, placement, clock tree, routing, static timing, power | a complete open RTL-to-GDSII flow |
 | **KLayout** | Ubuntu 24.04 package (WSL) | writing the GDSII file and rendering the layout images | reads the DEF and the sky130 cell library |
 
@@ -343,10 +343,10 @@ All 25 requirements of the specification, with the evidence for each. The fuller
 ### 6.1 Core datapath
 
 <p align="center">
-  <img src="doc/img/architecture.png" width="100%" alt="DSD-8 core datapath and control">
+  <img src="doc/img/yosys-review/dsd8-cpu-connected.svg" width="100%" alt="Complete Yosys schematic of the DSD-8 CPU core showing actual net connections and bus widths">
 </p>
 
-**Figure 6 · The DSD-8 core, `dsd8_cpu`, at signal level.** Every block is one RTL module, coloured by its owner; the grey blocks are the four pieces of glue logic that live in `dsd8_cpu` itself because they belong to no single module. Solid lines are data buses with their widths, dashed purple lines are control from `control_unit`. Signal names are the ones used in the RTL, so the figure can be read side by side with [`rtl/dsd8_cpu.v`](rtl/dsd8_cpu.v).
+**Figure 6 · Complete CPU wiring from Yosys.** [Open the full vector schematic](doc/img/yosys-review/dsd8-cpu-connected.svg) to zoom. Blue highlights selected instruction and datapath nets, purple control, green I/O, red clock/reset, and gray retirement signals. Follow `imem_data[15:0]` into the decoder, the 8-bit register operands through the ALU, and `wd[7:0]` back to the register file. This is elaborated RTL, not a routed layout.
 
 The core is Harvard: the 16-bit instruction path (PC → `instr_memory` → decoder) and the 8-bit data path (register file → ALU / data memory → write-back) never share a bus. Two choices make the datapath smaller than it first looks:
 
@@ -366,18 +366,17 @@ The four glue blocks are where most of the integration thinking went:
 
 ### 6.2 Board-level system
 
-<p align="center">
-  <img src="doc/img/system_architecture.png" width="100%" alt="Board-level architecture of dsd8_top">
-</p>
-
-**Figure 7 · `dsd8_top` on the Basys 3.** The core, its ROM and the I/O bus run on `cpu_clk`, the 100 MHz board clock divided by four. Button debouncing, display refresh and the first two reset flops stay on the 100 MHz clock. The card on the right shows what sits behind ports ≥ 0x20 in each of the three top levels we use.
+[Board-wrapper schematic](doc/img/yosys-review/dsd8-top-connected.svg) (FPGA reference).
+Trace `cpu_clk` and `cpu_rst_n` into `u_cpu`. The wrapper also contains the
+instruction ROM, I/O bus, button debouncer, and display driver. Its clock divider
+and reset synchronizers are not part of the Sky130 CPU top.
 
 Two details here came from bugs rather than from the first design. The clock divider is **never reset**: when it was, the core-domain reset synchroniser never saw a clock edge and the board sat in reset forever (bug #6). And the reset passes through two flops in each clock domain, because the reset switch is asynchronous to both.
 
 ### 6.3 Control unit
 
 <p align="center">
-  <img src="doc/img/fsm.png" width="70%" alt="Control unit state machine">
+  <img src="doc/img/flow/control-fsm.svg" width="70%" alt="Control unit state machine">
 </p>
 
 **Figure 8 · Control-unit state machine.** Five states, encoded 0 to 4: FETCH, EXECUTE, WRITEBACK, MEM_IO and HALTED. Every enable is 0 except in the commit cycle, which is WRITEBACK, or MEM_IO in the cycle where `io_ready = 1`. In program T34, for example, `IN R5, 0x40` is fetched in cycle 21, executes in cycle 22, waits in MEM_IO for cycles 23–29 while SLOW_ECHO holds `io_ready` low, and commits in cycle 30.
@@ -397,6 +396,8 @@ flowchart LR
     H -- no --> F
     H -- yes --> HT([HALTED])
 ```
+
+**Control flow:** Each transition occurs on a rising clock edge; synchronous reset returns any state to FETCH. [Editable Graphviz source](doc/diagram-src/control-fsm.dot) · [RTL](rtl/control_unit.v).
 
 We wrote the table below on paper at milestone M1, for all sixteen opcodes, before writing any RTL. The control unit was implemented straight from it; the only issue ever logged against `control_unit` was six lint warnings about unused parameters. Values are those driven in the commit cycle; in FETCH, EXECUTE and HALTED every enable is 0.
 
@@ -418,17 +419,9 @@ We wrote the table below on paper at milestone M1, for all sixteen opcodes, befo
 
 ### 6.4 Module hierarchy
 
-<p align="center">
-  <img src="doc/img/hierarchy.png" width="80%" alt="Module hierarchy">
-</p>
-
-**Figure 9 · Module hierarchy of the two board tops, with owners.** On the left, the graded top `dsd8_top`; on the right, the extension top `dsd8_secure_top`, which instantiates two unchanged copies of the core. Nothing in the frozen core was modified to build the extension.
-
-<p align="center">
-  <img src="doc/yosys_asic/1_blocks_dsd8_cpu.png" width="80%" alt="Yosys elaborated hierarchy">
-</p>
-
-**Figure 10 · The same core as Yosys elaborates it** (`hierarchy -check -top dsd8_cpu; show`). Each box is a module instance and each line a port connection Yosys found. It matches Figure 6 block for block, which is a cheap but useful check that nothing was left unconnected.
+Use the [complete CPU schematic](doc/img/yosys-review/dsd8-cpu-connected.svg)
+and the [complete board-wrapper schematic](doc/img/yosys-review/dsd8-top-connected.svg)
+for connections and bus widths. The table below is a module index.
 
 What each of the 17 RTL modules does:
 
@@ -518,13 +511,13 @@ What the extra cycles do buy:
 - **A trace that is aligned by construction.** All ten trace fields are live in one commit cycle, and nothing from the next instruction can overlap them.
 - **A natural fit for the frozen interface.** The specification gives `control_unit` a clock and a reset, so a state machine uses the interface as it was drawn.
 
-What it costs, measured: CPI 3.056 over 59 programs, against about 1 for a single-cycle design. On the board, at 25 MHz, that is 8.18 MIPS. We accepted this trade for a first design whose main risk was correctness, not speed, and §15 shows the next step (a 2-cycle FSM, CPI 2, and a 3-stage pipeline, about 2× on our programs).
+What it costs: the 59 RTL simulations gave an instruction-weighted CPI of 3.056. At a nominal 25 MHz that corresponds to a projected 8.18 MIPS, not a measured hardware throughput. We accepted this trade for a first design whose main risk was correctness, not speed, and §15 shows the next step (a 2-cycle FSM, CPI 2, and a 3-stage pipeline, about 2× on our programs).
 
 ---
 
 ## 7. Instruction timing and waveforms
 
-All waveforms in this section are real Icarus simulations of the RTL, viewed in GTKWave. They are produced by `run_cycle_trace.bat <program>` (Windows) or `make trace PROG=<program>` (Linux), which also writes a cycle-by-cycle text log to `build/trace/`. One clock is **10 ns in simulation** and **40 ns on the board**.
+The captures in this section show Icarus Verilog VCDs displayed in GTKWave. The integrated program traces (§7.3–§7.4), nine instruction examples (§7.5), and individual module tests (§7.6) use different test entry points, listed below. The cycle-trace bench uses a **10 ns simulated clock**; the Basys 3 configuration specifies a nominal **40 ns core period**.
 
 ### 7.1 Signal dictionary
 
@@ -595,7 +588,7 @@ Reading it instruction by instruction, left to right (each instruction spans one
 | 008 | `54A0` | `SUB R2, R2, R4` | R2 ← 06, flags 2 again |
 | 009 | `C004` | `JMP 0x004` | **`pc_load` = 1**; the next `imem_addr` is 004, not 00A |
 
-Two things are worth noticing. `io_port` changes with every instruction (0D, 07, 00, 01 …) because it is wired straight to `IR[7:0]`; it is harmless because `io_rd` and `io_wr` stay low, and it saves a register. And the whole loop costs exactly three cycles per instruction: 51 instructions, 153 cycles, which on the board is 6.12 µs, after which the LEDs show `0101 1011` = 91 = 13 × 7.
+Two things are worth noticing. `io_port` changes with every instruction (0D, 07, 00, 01 …) because it is wired straight to `IR[7:0]`; it is harmless because `io_rd` and `io_wr` stay low, and it saves a register. And the whole loop costs exactly three cycles per instruction: 51 instructions, 153 cycles, equivalent to a projected 6.12 µs at 25 MHz. In the trace, the LEDs show `0101 1011` = 91 = 13 × 7.
 
 ### 7.4 Waveform 2: the slow I/O handshake, T34
 
@@ -603,7 +596,7 @@ Two things are worth noticing. `io_port` changes with every instruction (0D, 07,
   <img src="doc/img/rtl_t34_gtkwave.png" width="100%" alt="T34 GTKWave capture">
 </p>
 
-**Figure 12 · An OUT and an IN to the SLOW_ECHO device at port 0x40, RTL simulation.** The device holds `io_ready` low for a random 0–7 cycles; the processor sits in state 3 with its request held, and commits nothing until `io_ready` rises.
+**Figure 12 · An OUT and an IN to the SLOW_ECHO device at port 0x40, RTL simulation.** The reference peripheral uses a free-running three-bit counter to vary its simulated delay. The processor holds its request in state 3 and commits only when `io_ready` is high.
 
 | `imem_addr` | `imem_data` | Instruction | Cycles | What to look for in the waveform |
 |---|---|---|---|---|
@@ -634,41 +627,41 @@ cycle  time(ns)  stage      PC   IR    instruction     rf mem fl pc ld rdwr ret 
 
 ### 7.5 Instruction-by-instruction timing
 
-The diagrams below are drawn by our cycle-accurate model of the RTL, which gives the same cycle counts as Icarus for all 59 programs. One column is one clock; the shaded column is the commit cycle, the only kind of cycle in which anything changes.
+These nine screenshots are **real RTL simulation captures**. Each example uses a small assembly fixture, runs the actual Verilog in Icarus, and checks its retirement trace line by line against the course reference simulator. A yellow marker identifies the rising edge where the operation commits. Rebuild all nine with `python scripts/report_waveforms.py`; reopen one with `python scripts/report_waveforms.py --view st_ld`. Each case saves its assembly, VCD, trace comparison inputs, and GTKWave view under `build/report-waveforms/`.
 
-<p align="center"><img src="doc/img/t_ldi.png" width="90%" alt="LDI timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/ldi.png" width="90%" alt="LDI timing"></p>
 
 **Figure 13 · `LDI R1, 0x0D`.** The immediate goes straight to the write-back mux (`wb_sel = 2`). In the commit cycle `wd = 0D` and `rf_we = 1`; the flags do not move.
 
-<p align="center"><img src="doc/img/t_add.png" width="90%" alt="ADD timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/add.png" width="90%" alt="ADD timing"></p>
 
 **Figure 14 · `ADD R3, R1, R2` with R1 = 7F and R2 = 01.** The result 80 and all four flags are written at the same edge. 7F + 01 overflows into the sign bit, so ZNCV becomes `0101` (N = 1, V = 1), and the trace line is `0003 002 4650 1 3 80 0 00 00 0101`.
 
-<p align="center"><img src="doc/img/t_cmp_beq.png" width="90%" alt="CMP then BEQ timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/cmp_beq.png" width="90%" alt="CMP then BEQ timing"></p>
 
 **Figure 15 · `CMP` followed by a taken `BEQ`.** With R1 = R2 = 05, CMP sets Z = 1 while `rf_we` stays 0. BEQ 0x005 then commits with `pc_load = 1`, and the next FETCH is at 005.
 
-<p align="center"><img src="doc/img/t_bne.png" width="90%" alt="BNE not taken timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/bne.png" width="90%" alt="BNE not taken timing"></p>
 
 **Figure 16 · `BNE` not taken.** After `CMP R1, R1`, Z = 1, so BNE falls through: still three cycles, `pc_en = 1`, `pc_load = 0`. Taken and not-taken branches cost the same.
 
-<p align="center"><img src="doc/img/t_st_ld.png" width="90%" alt="ST then LD timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/st_ld.png" width="90%" alt="ST then LD timing"></p>
 
 **Figure 17 · `ST [R1], R2` then `LD R4, [R1]`.** The address is the **contents** of R1 (10), not the register number. ST raises `mem_we` and writes 5A; LD selects the memory output with `wb_sel = 1` and reads 5A back into R4.
 
-<p align="center"><img src="doc/img/t_jmp.png" width="90%" alt="JMP timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/jmp.png" width="90%" alt="JMP timing"></p>
 
 **Figure 18 · `JMP 0x003` at address 001.** `pc_load = 1` in the commit cycle, so the instruction at 002 is never fetched.
 
-<p align="center"><img src="doc/img/t_out_led.png" width="90%" alt="OUT to LEDs timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/out_led.png" width="90%" alt="OUT to LEDs timing"></p>
 
 **Figure 19 · `OUT 0x02, R3` to the LEDs.** Port 0x02 is local, so `io_ready = 1` in the very first MEM_IO cycle and OUT also takes three cycles. With R3 = 5B the LEDs become `0101 1011` at the commit edge.
 
-<p align="center"><img src="doc/img/t_slow_io.png" width="90%" alt="Slow I/O timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/slow_io.png" width="90%" alt="Slow I/O timing"></p>
 
 **Figure 20 · OUT and IN to SLOW_ECHO.** The request stays asserted and nothing commits until the device raises `io_ready`. The OUT writes 5A to port 0x40; the IN then waits again and reads 5A back into R2.
 
-<p align="center"><img src="doc/img/t_hlt.png" width="90%" alt="HLT timing"></p>
+<p align="center"><img src="doc/img/rtl-examples/hlt.png" width="90%" alt="HLT timing"></p>
 
 **Figure 21 · `HLT`.** It retires once (`retire = 1` with `pc_en = 0`), the state machine enters HALTED, and from then on every enable is 0. The PC never moves again.
 
@@ -971,65 +964,147 @@ Further detail: [`doc/security_enclave.md`](doc/security_enclave.md), [`doc/rsa_
 
 ## 9. Synthesis, FPGA and RTL-to-GDSII
 
-### Yosys
+### 9.1 Complete CPU schematic and module sheets
 
-<p align="center">
-  <img src="doc/yosys_asic/2_rtl_prog_counter.png" width="75%" alt="Yosys schematic of prog_counter">
-</p>
+Start with the [full CPU schematic in Figure 6](#61-core-datapath). Each sheet
+below is an independent Yosys export of that module, not a crop. The bus widths
+and ports come from the RTL; the colored and uncolored connection lists match.
 
-**Figure 43 · `prog_counter` after `proc; opt; show`.** One 9-bit `$add` for PC + 1, one `$mux` for the branch target and one `$sdffe` register (synchronous reset, enable): exactly the three lines of RTL shown in §6 and nothing more. With `pc` = 0x004, `pc_en` = 1 and `pc_load` = 0, the adder output 0x005 passes the mux and is stored at the next edge.
+| Yosys sheet | What to follow |
+|---|---|
+| [Program counter](doc/img/yosys-review/prog-counter-connected.svg) | `pc_en` enables the update; `pc_load` selects branch target or increment. |
+| [Instruction decoder](doc/img/yosys-review/instr-decoder-connected.svg) | `instr[15:12]` becomes the opcode; the other fields are direct bit slices. |
+| [Register file](doc/img/yosys-review/register-file-connected.svg) | Two asynchronous read paths and a clocked write path. |
+| [ALU](doc/img/yosys-review/alu-connected.svg) | Shared arithmetic for ADD/SUB/CMP, result selection and flag outputs. |
+| [Flags register](doc/img/yosys-review/flags-reg-connected.svg) | Four stored flags, updated when `flags_we` is high. |
+| [Data memory](doc/img/yosys-review/data-memory-connected.svg) | Logical 256 × 8 RAM with asynchronous read and synchronous write. |
+| [Control unit](doc/img/yosys-review/control-unit-connected.svg) | State feedback and outputs, including the `io_ready`-gated I/O commit. |
 
-Generic cell counts per module:
+[Regenerate the native sheets](scripts/report_architecture.py) ·
+[Topology validation](doc/synthesis-evidence/architecture-check.json) ·
+[FPGA wrapper reference](doc/img/yosys-review/dsd8-top-connected.svg)
 
-| Module | Cells | Flip-flops |
+### 9.2 The complete IC flow
+
+![DSD-8 flow from RTL to Sky130 GDSII, with functional verification alongside it](doc/img/flow/asic-flow.svg)
+
+**Read top to bottom.** Yosys and ABC produce a standard-cell netlist. OpenROAD
+places and connects those cells; it builds the clock tree before routing.
+KLayout combines the routed DEF and cell layouts into GDSII. The green branch
+is independent: Icarus replays the RTL and the generic Yosys netlist at zero
+delay, and GTKWave displays those signals. The fresh Sky130 timing reports use
+placement-estimated parasitics, not route extraction or sign-off.
+[Flow script](asic/run_asic.sh) · [Diagram source](doc/diagram-src/asic-flow.dot)
+
+This is the project’s open-source **ASIC tool flow**, not an instruction pipeline
+inside the CPU. The separate Artix-7 run maps to FPGA primitives and does not
+produce an ASIC layout.
+
+### 9.3 Yosys: what changes at each step
+
+| Stage | Operation | Evidence |
 |---|---|---|
-| `data_memory` | 4 648 | 2 048 |
-| `btn_debounce` | 413 | 115 |
-| `alu` | 220 | 0 |
-| `register_file` | 207 | 64 |
-| `seg7_driver` | 119 | 17 |
-| `dsd8_cpu` glue | 104 | 0 |
-| `control_unit` | 103 | 5 |
-| `io_bus` | 101 | 24 |
-| `instr_memory` | 40 | 0 |
-| `prog_counter` | 38 | 9 |
-| `flags_reg` | 4 | 4 |
-| `instr_decoder` | 0 | 0 (wires only) |
+| Read and elaborate | `read_verilog`; `hierarchy -check` | [Complete CPU schematic and module sheets](#91-complete-cpu-schematic-and-module-sheets) |
+| Lower and optimize processes | `proc; opt` | [Word-level PC schematic](doc/img/yosys-review/pc-rtl.svg) |
+| Collect storage | `memory_dff; memory_collect` | [Logical RAM schematic](doc/img/yosys-review/data-memory-rtl.svg) |
+| Map to a target | Generic gates (`synth`), Artix-7 primitives (`synth_xilinx`), or Sky130 standard cells (Yosys + ABC and a Liberty library) | [Versioned FPGA reports](doc/synthesis-evidence/README.md) · [Archived Sky130 synthesis report](doc/yosys_asic/synth_stat.txt) |
+| Check and export | `check -assert`, `stat`, and a netlist export | Structural checks and cell counts, not post-route timing |
 
-The data memory dominates everything else by an order of magnitude, because generic synthesis builds it from 2 048 flip-flops. On the FPGA it maps to LUT-RAM, which is why the whole core is so small there:
+**Sky130 core mapping in this rerun:** Yosys + ABC produced 6,655 standard
+cells before placement, including 2,130 `dfxtp_2` flip-flops. Unlike the FPGA
+example, this flow does not map the data memory to a dedicated SRAM macro.
+Yosys uses the cell library’s function, area and delay information to choose
+standard cells; OpenROAD later decides where those cells and wires go.
 
-| Target | Design | Result |
-|---|---|---|
-| Basys 3 (Artix-7 xc7a35t) | `dsd8_top` | **238 LUTs (1.1 %)**, 236 flip-flops, 34 CARRY4, 8 LUT-RAM |
-| Basys 3 (Artix-7 xc7a35t) | `dsd8_secure_top` | 2 806 LUTs (13.5 %), 1 445 flip-flops, 146 CARRY4, 16 LUT-RAM |
+### 9.4 Smaller views: program counter, ALU and control
 
-### RTL to GDSII in SkyWater 130 nm
+![Yosys PC schematic with an adder, a branch mux, and an enabled register](doc/img/yosys-review/pc-rtl.svg)
 
-The flow is scripted end to end in [`asic/run_asic.sh`](asic/run_asic.sh) and takes about 7.5 minutes for `dsd8_cpu`.
+**What to look at:** The adder produces `PC + 1`. The mux selects it or
+`branch_addr`; the register updates on the rising edge when `pc_en = 1`.
 
-| Step | Tool | Result |
-|---|---|---|
-| 1 Synthesis | Yosys + ABC | 6 736 sky130 cells, of which 2 130 flip-flops and 2 115 mux2 |
-| 2 Floorplan | OpenROAD | die 503 × 503 µm (0.25 mm²), 43 % utilisation |
-| 3 Power grid | OpenROAD | met1 rails, met4 / met5 stripes |
-| 4 Placement | OpenROAD | global and detailed, 114 I/O pins |
-| 5 Clock tree | OpenROAD | 511 buffers, skew 0.08 ns |
-| 6 Routing | OpenROAD | about 289 mm of wire, about 60 000 vias, **0 DRC violations** |
-| 7 Sign-off | OpenSTA | at 50 MHz: setup slack **6.54 ns**, hold slack 0.44 ns, f<sub>max</sub> ≈ 74 MHz; power 8.0 mW (57 % sequential) |
-| 8 GDSII | KLayout | `dsd8_cpu.gds` |
-| 9 Gate-level simulation | Icarus | 42 / 59 programs match the golden trace |
+![GTKWave comparison of the RTL and generic synthesized program counters](doc/img/yosys-review/pc-rtl-vs-synth.png)
 
-<p align="center">
-  <img src="doc/yosys_asic/layout_routing.jpg" width="80%" alt="Routed layout of dsd8_cpu">
-</p>
+**Read the markers:** Both outputs go from 004 to 005, load 00A on a branch,
+hold 00A while disabled, then return to 000 on reset. All six directed checks
+matched their expected values. This is functional simulation of the **generic
+Yosys netlist**, with no annotated delays; it does not measure ASIC timing.
 
-**Figure 44 · Routed layout of `dsd8_cpu`, metal 2 to 5.** The fine lines are signal wiring on met2 and met3; the evenly spaced bands are the met4 / met5 power stripes; the I/O pins sit on the edges.
+The [ALU schematic](doc/img/yosys-review/alu-rtl.svg) shows combinational
+arithmetic, select muxes and flag outputs. The [control-unit schematic](doc/img/yosys-review/control-rtl.svg)
+shows how the stored state and inputs produce control enables. Start with the
+small PC example above; the two full schematics are references, not overview figures.
 
-### What gate-level simulation found
+### 9.5 Same memory, different target
 
-Seventeen of the 59 programs fail on the routed netlist, and all seventeen have one thing in common: they **read data memory before writing it**. In silicon the 2 048 memory flip-flops power up as unknown (X). Our `initial` block that clears the memory (decision D3) is honoured by Icarus and by the FPGA bitstream, but an ASIC has no such thing as an initial value. The fix is a reset-driven or boot-time clear, or better an SRAM macro (§15). We would not have found this without simulating the routed netlist, and it is the clearest lesson of the project that "passes in simulation and on the FPGA" is not the same as "correct hardware".
+![Yosys schematic of one distributed RAM bit slice after Artix-7 mapping](doc/img/yosys-review/data-memory-bit0.svg)
 
-Step-by-step guide: [`doc/yosys_asic_guide.md`](doc/yosys_asic_guide.md).
+**What to look at:** `A` picks one of 256 entries, `D` is one input bit,
+`WCLK` and `WE` control writes, and `O` is the combinational read. Generic
+synthesis uses 2,048 enabled bit registers and 2,040 muxes for the 256 × 8
+array. Artix-7 uses eight `RAM256X1S` bit slices. This is an FPGA side
+comparison, not an ASIC memory macro.
+
+![GTKWave reproduction of ST followed by LD](doc/img/rtl-examples/st_ld.png)
+
+**Read the markers:** ST writes 5A at address 10 when `mem_we` is high.
+The following LD selects RAM data and commits 5A to R4. This is RTL
+simulation, separate from the PC netlist check above.
+
+**Versioned result:** Yosys 0.52, `dsd8_top`, T36 ROM: 298 LUT primitives,
+236 flip-flops, 34 CARRY4, and eight distributed RAM primitives. The estimated
+229 logic cells are a separate count. The older 238 LUT figure is archived,
+not a result of this rerun. [Raw stats and rebuild commands](doc/synthesis-evidence/README.md)
+
+### 9.6 Functional simulation after Yosys synthesis
+
+Yosys 0.52 synthesized and flattened the full base CPU into a generic gate
+netlist. Icarus Verilog ran the original RTL and the gate netlist against the
+same programs, ROM and I/O models. Both matched the reference retirement
+trace line for line on **42/42 conformance programs** (including two supplied
+examples) and **17/17 extra programs**. The testbench and peripheral model
+were not synthesized.
+
+![Actual GTKWave trace of the synthesized CPU handling slow echo](doc/img/yosys-review/cpu-postsynth-t34.png)
+
+**Follow T34.** The OUT to port `0x40` waits for ready and writes `0x25`
+at the 595 ns edge. IN reads back `0x25` and retires at 655 ns. The two
+yellow markers show the commit edges. This is zero-delay simulation of a
+generic netlist, not a timing or post-route Sky130 simulation.
+[Run the comparison](scripts/report_cpu_synth_sim.py) ·
+[Per-program results](doc/synthesis-evidence/cpu-postsynth-results.txt).
+
+### 9.7 Sky130 physical implementation and GDS
+
+![Complete routed CPU die rendered from Sky130 GDS in KLayout](doc/img/sky130-review/04-routed-die.png)
+
+**Complete routed die, 501.975 × 501.975 µm.** Blue M2 (69/20) and
+green M3 (70/20) show wiring through the core. The upper-metal power
+straps are gold M4 (71/20) and copper M5 (72/20). Lower layers are hidden
+for readability. This is a core layout, not a packaged chip.
+
+![The real io_wr route highlighted over the neighboring Sky130 GDS geometry](doc/img/sky130-review/05-io-wr-trace.png)
+
+**Follow one real route: `io_wr`.** The amber M1 jog comes from
+`output54/X` through local interconnect. At its right end, a via joins the
+blue M2 line, which reaches the south-edge output port. The muted shapes are
+surrounding layout. The net comes from OpenROAD DEF; its five selected wire
+and via layers were checked against GDS mask geometry.
+
+**Review status.** OpenROAD reported zero detailed-routing violations.
+This is not independent foundry DRC, LVS, or extracted timing sign-off.
+[Rendering script](asic/render_routed_review.py) ·
+[Layer/geometry evidence](doc/synthesis-evidence/gds-review.json) ·
+[Versions and rebuild command](doc/synthesis-evidence/sky130-rerun.md).
+Earlier views: [placed cells](doc/img/sky130-review/01-placement.png),
+[power grid](doc/img/sky130-review/02-power-grid.png),
+and [routing window](doc/img/sky130-review/03-routing-detail.png).
+
+**Archive kept separately.** The earlier [layout and timing walkthrough](doc/yosys_asic_guide.md)
+and [raw project figures](doc/yosys_asic/) remain intact. The old routed-netlist
+functional replay matched 42 of 59 programs and found the memory-initialization
+gap discussed in that walkthrough. That replay result is historical, not a
+verification claim about this new layout.
 
 ---
 
@@ -1215,9 +1290,9 @@ Conformance alone misses M08, M14 and M15, and the unit testbenches alone miss M
 | Decoder words checked exhaustively | 65 536 |
 | Random ALU operand pairs | 96 000, 0 mismatches |
 
-Measured cycle counts, identical in the Icarus RTL run and the cycle-accurate model:
+RTL simulation cycle counts, also matched by the cycle model in the recorded benchmark. Projected time is cycles divided by 25 MHz; it is not a physical-board measurement.
 
-| Program | Instructions | Cycles | CPI | I/O instructions | Wait cycles | Time on the board (25 MHz) |
+| Program | Instructions | Cycles | CPI | I/O instructions | Wait cycles | Projected time at 25 MHz (cycles ÷ clock) |
 |---|---|---|---|---|---|---|
 | T36_multiply | 51 | 153 | 3.00 | 1 | 0 | 6.12 µs |
 | T37_popcount | 44 | 132 | 3.00 | 1 | 0 | 5.28 µs |
@@ -1237,7 +1312,7 @@ On the board, T36 shows `0101 1011` = 0x5B = 91 = 13 × 7 on the LEDs, T37 shows
 
 ## 14. Performance on testbenches written by others
 
-None of the checks below were written by us. Our design was run against them without modification.
+The course harness and golden simulator are external checks. The 40 local T01–T40 programs were written by the team from the specification descriptions; they are not the unpublished instructor suite. The supplied ALU example needed a Verilog-2005 testbench-only compatibility fix, as noted below.
 
 | Check | Author | What it does | Result |
 |---|---|---|---|
@@ -1245,7 +1320,7 @@ None of the checks below were written by us. Our design was run against them wit
 | `tools/dsd8sim.py` golden simulator | course staff | defines the expected trace of every program | **42 / 42 and 17 / 17 traces identical** |
 | Specification Appendix B samples (`sample01_multiply`, `sample02_popcount`) | course staff | worked examples with their expected traces | both identical |
 | `tb/tb_alu_example.v` | course staff | directed ALU vectors | pass, after fixing a Verilog-2005 error in the supplied file (bug #1); our RTL was not changed |
-| `sim/peripherals.v` | course staff | UART, timer and SLOW_ECHO with random 0–7 cycle stalls | used by every I/O test; 369 stall cycles handled in T34 |
+| `sim/peripherals.v` | course staff | UART, timer and SLOW_ECHO with a deterministic varying delay | used by every I/O test; 369 stall cycles handled in T34 |
 | GitHub CI workflow from the kick-off | course staff | lint, unit tests and conformance on every push | green after every step of the push order |
 | Official instructor T01–T40 suite | course staff | to be released for grading | **pending.** Our T01–T40 were written from the §8.4 descriptions under the same names, so the official files drop straight in |
 | Partner-team design review | partner team | checklist in [`doc/design_review.md`](doc/design_review.md) | **pending.** Our own review is recorded |
@@ -1256,7 +1331,7 @@ While validating against the golden model we also found an inconsistency in the 
 
 ## 15. CPI, bottlenecks and improvements
 
-The design's CPI is 3 plus I/O waits. Across all 59 programs it averages **3.056**, which at the board's 25 MHz core clock is **8.18 MIPS**.
+The design's CPI is 3 plus I/O waits. Across the 59 recorded RTL runs, the instruction-weighted CPI is **30,911 ÷ 10,114 = 3.056**. Assuming 25 MHz, that projects to **8.18 MIPS** for this workload mix. Neither number is a direct throughput measurement on the FPGA.
 
 ### Where the time goes
 
@@ -1365,7 +1440,7 @@ We would rather list these ourselves than have them found.
 | Command | What it shows |
 |---|---|
 | `run_icarus_tests.bat` | all unit, conformance and extra tests (19 / 42 / 17) |
-| `run_cycle_trace.bat T36_multiply` | every cycle of a program: stage, PC, IR, enables, what was committed; opens GTKWave |
+| `run_cycle_trace.bat T36_multiply` | writes a VCD and a cycle log with stage, PC, IR, enables, and commit; launch GTKWave separately |
 | `run_cycle_trace.bat T34_slow_echo_handshake` | the I/O wait cycles (`MEM_IO*`) |
 | `run_enclave_demo.bat` | secure channel: wrong keys rejected, encrypted data both ways, debugger checks |
 | `run_rsa_wave.bat encrypt` / `debug` | the RSA engine and the debugger at clock level in GTKWave |
@@ -1374,11 +1449,14 @@ We would rather list these ourselves than have them found.
 | `python scripts\rsa_random_check.py` | 10 000 random RSA operations against Python `pow()`, latency formula checked on each |
 | `run_yosys.bat` | hierarchy, schematics, cell counts, FPGA resources (needs OSS CAD Suite) |
 
+On Windows, open a generated program dump with `gtkwave build\trace\cycle_trace.vcd tb\cycle_trace.gtkw`. Copy it and its logs before generating the next program; the batch file reuses those filenames. To build the nine focused examples directly, use `python scripts\report_waveforms.py`.
+
 **Linux or WSL.**
 
 ```bash
 make all                                  # lint + unit tests + conformance + extra programs
-make trace PROG=T36_multiply              # cycle-by-cycle trace and VCD in build/trace/
+python3 scripts/report_waveforms.py      # verify the nine README examples and write VCDs
+python3 scripts/report_waveforms.py --view slow_io  # open a verified dump in GTKWave
 python3 scripts/mutation_check.py         # inject the 35 bugs one at a time
 python3 scripts/rsa_random_check.py       # 10 000 random RSA vectors vs pow(), latency formula
 python3 scripts/module_wave.py control_unit   # module waveform of §7.6 in GTKWave

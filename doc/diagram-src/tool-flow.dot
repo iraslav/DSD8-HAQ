@@ -1,0 +1,22 @@
+digraph tool_flow {
+  graph [bgcolor="#ffffff", rankdir=LR, pad=0.18, nodesep=0.28, ranksep=0.60, fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", color="#526581", fillcolor="#edf3fa", fontname="Helvetica", fontsize=13, margin="0.13,0.08"];
+  edge [color="#526581", fontname="Helvetica", fontsize=10, arrowsize=0.66];
+  rtl [label="Verilog RTL", fillcolor="#e2eefb"];
+  asm [label="Assembly program\n→ dsd8asm.py → program.hex"];
+  sim [label="Icarus Verilog\nRTL testbenches"];
+  gold [label="Course reference simulator\ndsd8sim.py"];
+  compare [label="Compare retirement traces\nDUT vs. reference", fillcolor="#e5f4eb"];
+  wave [label="GTKWave\nVCD timing inspection", fillcolor="#e5f4eb"];
+  lint [label="Verilator lint"];
+  ci [label="GitHub Actions\nscripted checks"];
+  syn [label="Yosys\nsynthesis and hierarchy"];
+  route [label="OpenROAD (sky130)\nplace, route and STA"];
+  layout [label="KLayout\nlayout inspection"];
+  rtl -> sim; asm -> sim; asm -> gold;
+  sim -> compare [label="dut.trace"]; gold -> compare [label="gold.trace"];
+  sim -> wave [label="VCD"]; rtl -> lint; lint -> ci; compare -> ci;
+  rtl -> syn; syn -> route [label="mapped netlist"]; route -> layout [label="layout"];
+  { rank=same; sim; gold; lint; syn }
+  { rank=same; compare; wave; route }
+}

@@ -1,0 +1,17 @@
+
+24. Printing statistics.
+
+=== data_memory ===
+
+   Number of wires:                  9
+   Number of wire bits:             82
+   Number of public wires:           6
+   Number of public wire bits:      58
+   Number of ports:                  5
+   Number of port bits:             26
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  4
+     $mem_v2                         1
+     $mux                            3
