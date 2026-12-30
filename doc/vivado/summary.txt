@@ -1,0 +1,3 @@
+dsd8_t36_multiply.bit  TIMING MET  setup slack 5.246 ns, hold slack 0.121 ns
+dsd8_t38_sort.bit  TIMING MET  setup slack 5.104 ns, hold slack 0.119 ns
+dsd8_secure_rsa.bit  TIMING MET  setup slack 5.689 ns, hold slack 0.053 ns
