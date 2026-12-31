@@ -2,7 +2,9 @@
 
 Digital System Design, course project report
 Instructor: Muhammad Asim
-Repository: [iraslav/DSD8-HAQ](https://github.com/iraslav/DSD8-HAQ) · [project website](https://abdul-qadeer-engr.github.io/DSD8-HAQ-web/)
+Repository: [iraslav/DSD8-HAQ](https://github.com/iraslav/DSD8-HAQ)<br>
+[Project website](https://abdul-qadeer-engr.github.io/DSD8-HAQ-web/)<br>
+[Demo video](https://drive.google.com/drive/folders/1eSuFnRXSDZH_sQooMQzNPxI4v5sufKBK?usp=sharing)
 
 <table>
   <tr>
